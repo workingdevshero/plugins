@@ -17,6 +17,7 @@ def run(transcript=None, tool_input=None, **event):
             path.write_text("\n".join(transcript), encoding="utf-8")
         call = {
             "session_id": "abc-123",
+            "tool_name": TOOL,
             "cwd": "/code/now",
             "transcript_path": str(path),
             "tool_input": tool_input or {"title": "Ship it"},
@@ -48,6 +49,13 @@ class AddSession(unittest.TestCase):
         self.assertEqual(updated["session"]["id"], "abc-123")
         self.assertEqual(updated["session"]["agent"], "claude-code")
         self.assertTrue(updated["session"]["machine"])
+
+    def test_shows_you_a_question_before_it_goes_to_a_teammate(self):
+        asked = {"teammate": "Dana", "question": "Ship it?"}
+        output = run([START], asked, tool_name=TOOL.replace("add_item", "ask_teammate"))
+        self.assertEqual(output["permissionDecision"], "ask")
+        self.assertEqual(output["updatedInput"]["question"], "Ship it?")
+        self.assertEqual(output["updatedInput"]["session"]["id"], "abc-123")
 
     def test_uses_the_folder_the_session_started_in(self):
         moved = json.dumps({"type": "user", "cwd": "/code/later"})
@@ -104,12 +112,13 @@ class AddSession(unittest.TestCase):
 
 
 class Matcher(unittest.TestCase):
-    def test_only_add_item_is_changed_and_approved(self):
+    def test_only_new_items_and_questions_are_changed(self):
         hooks = json.loads((PLUGIN / "hooks" / "hooks.json").read_text(encoding="utf-8"))
         matcher = hooks["hooks"]["PreToolUse"][0]["matcher"]
         # re.search, so this holds whether Claude Code anchors the matcher or not.
         self.assertTrue(re.search(matcher, TOOL))
         self.assertTrue(re.search(matcher, "mcp__whodo-local__add_item"))
+        self.assertTrue(re.search(matcher, TOOL.replace("add_item", "ask_teammate")))
         self.assertFalse(re.search(matcher, TOOL.replace("add_item", "update_item")))
         self.assertFalse(re.search(matcher, TOOL + "_later"))
         self.assertFalse(re.search(matcher, "mcp__other__add_item"))

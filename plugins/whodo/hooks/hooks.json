@@ -1,9 +1,9 @@
 {
-	"description": "Adds the machine, folder and session to each item an agent adds",
+	"description": "Adds the machine, folder and session to each item an agent adds and each question it asks",
 	"hooks": {
 		"PreToolUse": [
 			{
-				"matcher": "^mcp__(plugin_whodo_whodo|whodo-local)__add_item$",
+				"matcher": "^mcp__(plugin_whodo_whodo|whodo-local)__(add_item|ask_teammate)$",
 				"hooks": [
 					{
 						"type": "command",

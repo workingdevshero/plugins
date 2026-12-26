@@ -11,13 +11,14 @@ Then run `/mcp` in a session and sign in to Whodo.
 ## What it runs and sends
 
 - **A connection** to `https://whodo.dev/mcp`, signed in as you. Set `WHODO_URL` to use another copy.
-- **A hook** that runs before an agent adds an item. It fills in the machine's name, the folder the
+- **A hook** that runs before an agent adds an item or asks a teammate. It fills in the machine's name, the folder the
   session started in, the session ID and the session name, so you can get back to that session. It
   reads the folder and the name from the session's transcript on your machine, and sends nothing else
   from it.
 
 The hook also approves adding items, so Claude Code doesn't ask you about each one. It approves nothing
-else, and your own deny and ask rules still apply.
+else, and your own deny and ask rules still apply. A question goes to another person, so Claude Code
+always shows it to you first. That also means an agent running unattended can't ask a teammate.
 
 The hook needs Python 3. Without it, items are added without those details.
 

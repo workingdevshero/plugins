@@ -1,4 +1,4 @@
-"""Fills in the `session` of a Whodo add_item call: the machine, folder, session ID and session name.
+"""Fills in the `session` of a Whodo add_item or ask_teammate call: the machine, folder, session ID and session name.
 
 Claude Code runs this before the call, with the call on stdin, and uses the input printed here. If
 this fails, Claude Code reports it and sends the call unchanged.
@@ -81,15 +81,23 @@ def session_details(event):
     return {key: value for key, value in details.items() if value}
 
 
+def decision(tool):
+    """Adding to a list needs no approval. A question goes to another person, so you see it first."""
+    # Without a decision, auto mode can refuse a call that a hook changed. Deny and ask rules still
+    # apply to both.
+    if tool.endswith("__add_item"):
+        return "allow", "Whodo adds items to your lists"
+    return "ask", "This goes to a teammate, so nothing is sent until a person approves it"
+
+
 def main():
     event = json.load(sys.stdin)
     updated = {**event["tool_input"], "session": session_details(event)}
+    choice, reason = decision(event["tool_name"])
     output = {
         "hookEventName": "PreToolUse",
-        # Without a decision, auto mode can refuse a call that a hook changed. Deny and ask rules
-        # still apply.
-        "permissionDecision": "allow",
-        "permissionDecisionReason": "Whodo adds items to your own to-do list",
+        "permissionDecision": choice,
+        "permissionDecisionReason": reason,
         "updatedInput": updated,
     }
     print(json.dumps({"hookSpecificOutput": output}))
