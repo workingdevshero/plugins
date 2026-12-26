@@ -23,7 +23,7 @@
 			"category": "productivity",
 			"source": {
 				"source": "git-subdir",
-				"url": "workingdevshero/markydowny",
+				"url": "https://github.com/workingdevshero/markydowny.git",
 				"path": "plugins/markychecky"
 			},
 			"homepage": "https://markydowny.com"

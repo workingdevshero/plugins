@@ -30,6 +30,15 @@ class Catalog(unittest.TestCase):
             with self.subTest(name):
                 self.assertTrue((ROOT / entry["source"] / ".claude-plugin" / "plugin.json").is_file())
 
+    def test_plugins_in_other_repositories_install_without_an_ssh_key(self):
+        # Claude Code clones the owner/repo shorthand of a git-subdir source over SSH.
+        for name, entry in self.entries.items():
+            source = entry["source"]
+            if isinstance(source, str) or "url" not in source:
+                continue
+            with self.subTest(name):
+                self.assertTrue(source["url"].startswith("https://"))
+
 
 if __name__ == "__main__":
     unittest.main()
