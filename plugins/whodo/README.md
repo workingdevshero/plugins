@@ -1,0 +1,31 @@
+# whodo
+
+Connects Claude Code to [Whodo](https://whodo.dev), a to-do list shared by you and all of your agents.
+
+```bash
+claude plugin install whodo --marketplace workingdevshero/plugins
+```
+
+Then run `/mcp` in a session and sign in to Whodo.
+
+## What it runs and sends
+
+- **A connection** to `https://whodo.dev/mcp`, signed in as you. Set `WHODO_URL` to use another copy.
+- **A hook** that runs before an agent adds an item. It fills in the machine's name, the folder the
+  session started in, the session ID and the session name, so you can get back to that session. It
+  reads the folder and the name from the session's transcript on your machine, and sends nothing else
+  from it.
+
+The hook also approves adding items, so Claude Code doesn't ask you about each one. It approves nothing
+else, and your own deny and ask rules still apply.
+
+The hook needs Python 3. Without it, items are added without those details.
+
+## Try it with a local copy of Whodo
+
+Start Whodo, connect to it under the name `whodo-local`, and load the plugin from this folder:
+
+```bash
+claude mcp add --transport http whodo-local http://localhost:5173/mcp --header "Authorization: Bearer local-admin"
+claude --plugin-dir plugins/whodo
+```

@@ -1,0 +1,32 @@
+{
+	"name": "workingdevshero",
+	"description": "Claude Code plugins from Working Devs Hero.",
+	"owner": { "name": "Working Devs Hero" },
+	"plugins": [
+		{
+			"name": "whodo",
+			"description": "A to-do list shared by you and all of your agents.",
+			"category": "productivity",
+			"source": "./plugins/whodo",
+			"homepage": "https://whodo.dev"
+		},
+		{
+			"name": "automate-it",
+			"description": "Draft social posts from a conversation and work your Automate It review queue.",
+			"category": "productivity",
+			"source": { "source": "github", "repo": "workingdevshero/automate-it-plugin" },
+			"homepage": "https://automate.it.com"
+		},
+		{
+			"name": "markychecky",
+			"description": "A live board of what every Claude Code session is doing, one section per session, opened in Markydowny.",
+			"category": "productivity",
+			"source": {
+				"source": "git-subdir",
+				"url": "workingdevshero/markydowny",
+				"path": "plugins/markychecky"
+			},
+			"homepage": "https://markydowny.com"
+		}
+	]
+}

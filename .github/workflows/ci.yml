@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - run: python3 -m unittest discover -s tests
+      - name: Test each plugin
+        run: |
+          for tests in plugins/*/tests; do
+            echo "== $tests"
+            python3 -m unittest discover -s "$tests"
+          done

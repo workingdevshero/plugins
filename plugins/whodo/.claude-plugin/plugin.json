@@ -1,0 +1,9 @@
+{
+	"name": "whodo",
+	"version": "0.1.0",
+	"description": "A to-do list shared by you and all of your agents. Each item remembers the machine, folder and session it came from.",
+	"author": { "name": "Working Devs Hero" },
+	"homepage": "https://whodo.dev",
+	"repository": "https://github.com/workingdevshero/plugins",
+	"license": "MIT"
+}

@@ -1,0 +1,18 @@
+{
+	"description": "Adds the machine, folder and session to each item an agent adds",
+	"hooks": {
+		"PreToolUse": [
+			{
+				"matcher": "^mcp__(plugin_whodo_whodo|whodo-local)__add_item$",
+				"hooks": [
+					{
+						"type": "command",
+						"command": "sh",
+						"args": ["${CLAUDE_PLUGIN_ROOT}/scripts/add-session.sh"],
+						"timeout": 10
+					}
+				]
+			}
+		]
+	}
+}
