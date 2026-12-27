@@ -3,10 +3,12 @@
 Connects Claude Code to [Whodo](https://whodo.dev), a to-do list shared by you and all of your agents.
 
 ```bash
+npm install -g @workingdevshero/whodo
+whodo login
 claude plugin install whodo --marketplace workingdevshero/plugins
 ```
 
-Then run `/mcp` in a session and sign in to Whodo.
+Then run `/mcp` in a session and sign in to Whodo there too.
 
 ## What it runs and sends
 
@@ -27,8 +29,7 @@ Another hook looks at each shell command on your machine, and shows you one that
 leaves every other command alone. A script that runs `whodo ask` inside it isn't caught.
 
 The hooks need the `whodo` command on your `PATH`. Without it, items are added without those details, and
-questions are still shown to you first. There is no download yet: build it from Whodo's source with
-`npm run build:cli`.
+questions are still shown to you first.
 
 ## Try it with a local copy of Whodo
 
