@@ -14,14 +14,57 @@ concurrency:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v5
-      - run: python3 -m unittest discover -s tests
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - run: python -m unittest discover -s tests
       - name: Test each plugin
         run: |
           for tests in plugins/*/tests; do
             echo "== $tests"
-            python3 -m unittest discover -s "$tests"
+            python -m unittest discover -s "$tests"
+          done
+      # People who have a version keep it, so changed files need a new version.
+      - name: Compare with what is already released
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python scripts/pack.py zips
+          for folder in zips/*; do
+            tag=$(basename "$folder")
+            released=$(gh release list --limit 1000 --json tagName --jq ".[] | select(.tagName == \"$tag\") | .tagName")
+            [ -n "$released" ] || continue
+            gh release download "$tag" --dir "released/$tag"
+            cmp "$folder"/*.zip "released/$tag"/*.zip || { echo "$tag is already out. Raise the version in plugin.json."; exit 1; }
+          done
+
+  release:
+    if: github.event_name == 'push'
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - name: Release each plugin that has a new version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 scripts/pack.py zips
+          for folder in zips/*; do
+            tag=$(basename "$folder")
+            released=$(gh release list --limit 1000 --json tagName --jq ".[] | select(.tagName == \"$tag\") | .tagName")
+            [ -z "$released" ] || continue
+            gh release create "$tag" "$folder"/*.zip --target "$GITHUB_SHA" --title "$tag" --notes "Claude Code installs this. See the plugin's README."
           done

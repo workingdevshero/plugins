@@ -1,8 +1,14 @@
+import io
 import json
 import pathlib
+import sys
 import unittest
+import zipfile
 
 ROOT = pathlib.Path(__file__).parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import pack  # noqa: E402
 
 
 def load(path):
@@ -20,21 +26,28 @@ class Catalog(unittest.TestCase):
             with self.subTest(folder.name):
                 manifest = load(folder / ".claude-plugin" / "plugin.json")
                 self.assertEqual(manifest["name"], folder.name)
-                self.assertEqual(self.entries[folder.name]["source"], f"./plugins/{folder.name}")
+                # When this fails, run: python3 scripts/pack.py
+                self.assertEqual(self.entries[folder.name]["source"], pack.source(folder.name))
                 self.assertTrue(manifest["version"])
 
-    def test_every_local_listing_has_its_plugin(self):
+    def test_no_listing_needs_the_rest_of_this_repository(self):
+        # Without Git, Claude Code downloads only the marketplace file, so a path in it leads nowhere.
         for name, entry in self.entries.items():
-            if not isinstance(entry["source"], str):
-                continue
             with self.subTest(name):
-                self.assertTrue((ROOT / entry["source"] / ".claude-plugin" / "plugin.json").is_file())
+                self.assertNotIsInstance(entry["source"], str)
+
+    def test_a_zip_has_what_the_plugin_needs_and_no_tests(self):
+        with zipfile.ZipFile(io.BytesIO(pack.pack("whodo"))) as archive:
+            names = archive.namelist()
+        for name in (".claude-plugin/plugin.json", ".mcp.json", "README.md", "hooks/hooks.json"):
+            self.assertIn(name, names)
+        self.assertFalse([name for name in names if "test" in name])
 
     def test_plugins_in_other_repositories_install_without_an_ssh_key(self):
         # Claude Code clones the owner/repo shorthand of a git-subdir source over SSH.
         for name, entry in self.entries.items():
             source = entry["source"]
-            if isinstance(source, str) or "url" not in source:
+            if "url" not in source:
                 continue
             with self.subTest(name):
                 self.assertTrue(source["url"].startswith("https://"))

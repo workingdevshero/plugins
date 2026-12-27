@@ -16,15 +16,20 @@ In a terminal, with the name of the plugin you want:
 claude plugin install whodo --marketplace workingdevshero/plugins
 ```
 
-That also adds this repository to Claude Code, so later plugins install with
-`claude plugin install <name>@workingdevshero`.
+That needs Git. Without it, use the address of the list itself, which works for whodo:
+
+```bash
+claude plugin install whodo --marketplace https://raw.githubusercontent.com/workingdevshero/plugins/main/.claude-plugin/marketplace.json
+```
+
+Either way Claude Code remembers the list, so later plugins install with `claude plugin install <name>@workingdevshero`.
 
 ## Add or change a plugin
 
 1. Put it in `plugins/<name>/`, with its tests in `plugins/<name>/tests/`.
 2. List it in `.claude-plugin/marketplace.json`.
-3. Raise `version` in its `plugin.json` whenever its files change. People who already installed it only
-   get new files when the version changes.
+3. Raise `version` in its `plugin.json` whenever its files change, and run `python3 scripts/pack.py`, which puts
+   the new version's address and checksum in the marketplace. Merging releases it.
 
 Each plugin is installed on its own, so it can't use files outside its folder.
 

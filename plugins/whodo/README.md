@@ -2,13 +2,27 @@
 
 Connects Claude Code to [Whodo](https://whodo.dev), a to-do list shared by you and all of your agents.
 
+Install the `whodo` command. On a Mac or Linux:
+
 ```bash
-npm install -g @workingdevshero/whodo
-whodo login
-claude plugin install whodo --marketplace workingdevshero/plugins
+curl -fsSL https://whodo.dev/install | sh
 ```
 
-Then run `/mcp` in a session and sign in to Whodo there too.
+On Windows, in PowerShell:
+
+```powershell
+irm https://whodo.dev/install.ps1 | iex
+```
+
+Then add this plugin and sign in:
+
+```bash
+whodo setup claude
+```
+
+In a session, `/plugin install whodo --marketplace workingdevshero/plugins` adds only the plugin, and needs Git.
+
+Last, run `/mcp` in a new session and sign in to Whodo there too. The rest of this needs no Git, Node.js or Python.
 
 ## What it runs and sends
 
@@ -28,8 +42,9 @@ always shows it to you first. That also means an agent running unattended can't 
 Another hook looks at each shell command on your machine, and shows you one that runs `whodo ask`. It
 leaves every other command alone. A script that runs `whodo ask` inside it isn't caught.
 
-The hooks need the `whodo` command on your `PATH`. Without it, items are added without those details, and
-questions are still shown to you first.
+The hooks start the `whodo` command directly, so it has to be on your `PATH`. On Windows that has to be the
+`whodo.exe` from the installer above, because Claude Code can't start the one from npm without a shell. Without it,
+items are added without those details, and agents can't ask a teammate through MCP.
 
 ## Try it with a local copy of Whodo
 
