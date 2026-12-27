@@ -7,8 +7,8 @@
 				"hooks": [
 					{
 						"type": "command",
-						"command": "sh",
-						"args": ["${CLAUDE_PLUGIN_ROOT}/scripts/hook.sh", "add"],
+						"command": "whodo",
+						"args": ["hook", "claude"],
 						"timeout": 10
 					}
 				]
@@ -18,9 +18,10 @@
 				"hooks": [
 					{
 						"type": "command",
-						"command": "sh",
-						"args": ["${CLAUDE_PLUGIN_ROOT}/scripts/hook.sh", "ask"],
-						"timeout": 10
+						"command": "whodo",
+						"args": ["hook", "claude"],
+						"timeout": 10,
+						"onFailure": "block"
 					}
 				]
 			},
@@ -29,8 +30,16 @@
 				"hooks": [
 					{
 						"type": "command",
-						"command": "sh",
-						"args": ["${CLAUDE_PLUGIN_ROOT}/scripts/hook.sh", "shell"],
+						"command": "whodo",
+						"args": ["hook", "claude"],
+						"if": "Bash(*whodo*ask*)",
+						"timeout": 10
+					},
+					{
+						"type": "command",
+						"command": "whodo",
+						"args": ["hook", "claude"],
+						"if": "PowerShell(*whodo*ask*)",
 						"timeout": 10
 					}
 				]
@@ -41,8 +50,8 @@
 				"hooks": [
 					{
 						"type": "command",
-						"command": "sh",
-						"args": ["${CLAUDE_PLUGIN_ROOT}/scripts/hook.sh", "prompt"],
+						"command": "whodo",
+						"args": ["hook", "claude"],
 						"timeout": 30,
 						"async": true
 					}
