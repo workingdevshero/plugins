@@ -65,7 +65,8 @@ def main(folder=None):
             target.mkdir(parents=True, exist_ok=True)
             (target / f"{name}.zip").write_bytes(pack(name))
     text = json.dumps(marketplace, indent="\t", ensure_ascii=False) + "\n"
-    MARKETPLACE.write_text(text, encoding="utf-8")
+    # newline="\n", so a run on Windows does not rewrite the whole file with CRLF.
+    MARKETPLACE.write_text(text, encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

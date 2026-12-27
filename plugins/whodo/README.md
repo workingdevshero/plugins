@@ -44,7 +44,8 @@ leaves every other command alone. A script that runs `whodo ask` inside it isn't
 
 The hooks start the `whodo` command directly, so it has to be on your `PATH`. On Windows that has to be the
 `whodo.exe` from the installer above, because Claude Code can't start the one from npm without a shell. Without it,
-items are added without those details, and agents can't ask a teammate through MCP.
+items are added without those details, agents can't ask a teammate through MCP, and Claude Code may report a
+failed hook each time one of them runs. Install the command, or turn the plugin off, to stop that.
 
 ## Try it with a local copy of Whodo
 
