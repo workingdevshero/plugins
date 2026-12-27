@@ -1,5 +1,5 @@
 {
-	"description": "Adds the machine, folder and session to each item an agent adds",
+	"description": "Adds the machine, folder and session to each item and question, and shows you a question before it goes to a teammate",
 	"hooks": {
 		"PreToolUse": [
 			{
@@ -8,7 +8,29 @@
 					{
 						"type": "command",
 						"command": "sh",
-						"args": ["${CLAUDE_PLUGIN_ROOT}/scripts/add-session.sh"],
+						"args": ["${CLAUDE_PLUGIN_ROOT}/scripts/hook.sh", "add"],
+						"timeout": 10
+					}
+				]
+			},
+			{
+				"matcher": "^mcp__(plugin_whodo_whodo|whodo-local)__ask_teammate$",
+				"hooks": [
+					{
+						"type": "command",
+						"command": "sh",
+						"args": ["${CLAUDE_PLUGIN_ROOT}/scripts/hook.sh", "ask"],
+						"timeout": 10
+					}
+				]
+			},
+			{
+				"matcher": "^(Bash|PowerShell)$",
+				"hooks": [
+					{
+						"type": "command",
+						"command": "sh",
+						"args": ["${CLAUDE_PLUGIN_ROOT}/scripts/hook.sh", "shell"],
 						"timeout": 10
 					}
 				]
