@@ -15,15 +15,18 @@ Then run `/mcp` in a session and sign in to Whodo.
   session started in, the session ID and the session name, so you can get back to that session. It
   reads the folder and the name from the session's transcript on your machine, and sends nothing else
   from it.
+- **A hook** that runs with each message you send, for `/rename`. If the session has added something to Whodo
+  and you have renamed it since, it sends the session ID and the new name. Otherwise it sends nothing. Your
+  message never leaves your machine through this hook.
 
-The hook also approves adding items, so Claude Code doesn't ask you about each one. It approves nothing
+The first hook also approves adding items, so Claude Code doesn't ask you about each one. It approves nothing
 else, and your own deny and ask rules still apply. A question goes to another person, so Claude Code
 always shows it to you first. That also means an agent running unattended can't ask a teammate.
 
-The hook also looks at each shell command on your machine, and shows you one that runs `whodo ask`. It
+Another hook looks at each shell command on your machine, and shows you one that runs `whodo ask`. It
 leaves every other command alone. A script that runs `whodo ask` inside it isn't caught.
 
-The hook needs the `whodo` command on your `PATH`. Without it, items are added without those details, and
+The hooks need the `whodo` command on your `PATH`. Without it, items are added without those details, and
 questions are still shown to you first. There is no download yet: build it from Whodo's source with
 `npm run build:cli`.
 

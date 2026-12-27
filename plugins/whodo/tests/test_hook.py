@@ -12,12 +12,14 @@ PLUGIN = pathlib.Path(__file__).parent.parent
 TOOL = "mcp__plugin_whodo_whodo__add_item"
 
 
-def run(kind, call, installed=True):
-    """Runs the hook with a stand-in for the whodo command that prints its arguments and its input."""
+def run(kind, call, installed=True, fails=False):
+    """Runs the hook with a stand-in for the whodo command that prints its arguments and its input.
+
+    With fails, the stand-in exits 1 afterwards, and both stdout and stderr are returned."""
     with tempfile.TemporaryDirectory() as folder:
         if installed:
             command = pathlib.Path(folder) / "whodo"
-            command.write_text('#!/bin/sh\nprintf "%s|" "$*"\ncat\n', encoding="utf-8")
+            command.write_text('#!/bin/sh\nprintf "%s|" "$*"\ncat\n' + ("exit 1\n" if fails else ""), encoding="utf-8")
             command.chmod(0o755)
         done = subprocess.run(
             ["/bin/sh", str(PLUGIN / "scripts" / "hook.sh"), kind],
@@ -27,7 +29,7 @@ def run(kind, call, installed=True):
             text=True,
             check=True,
         )
-    return done.stdout
+    return (done.stdout, done.stderr) if fails else done.stdout
 
 
 class Hook(unittest.TestCase):
@@ -51,6 +53,21 @@ class Hook(unittest.TestCase):
         self.assertEqual(list(json.loads(run("add", {}, installed=False))), ["systemMessage"])
         shell = {"tool_input": {"command": "whodo ask Dana Q"}}
         self.assertEqual(run("shell", shell, installed=False), "")
+
+    def test_a_message_is_only_passed_on_when_the_session_has_a_name(self):
+        named = {"hook_event_name": "UserPromptSubmit", "session_title": "Whodo"}
+        arguments, passed = run("prompt", named).split("|", 1)
+        self.assertEqual(arguments, "hook claude")
+        self.assertEqual(json.loads(passed), named)
+        self.assertEqual(run("prompt", {"hook_event_name": "UserPromptSubmit"}), "")
+        self.assertEqual(run("prompt", named, installed=False), "")
+
+    def test_a_name_that_could_not_be_sent_does_not_fail_the_hook(self):
+        # run() checks the exit code, so this also fails if the hook exits non-zero.
+        named = {"hook_event_name": "UserPromptSubmit", "session_title": "Whodo"}
+        stdout, stderr = run("prompt", named, fails=True)
+        self.assertTrue(stdout.startswith("hook claude|"))
+        self.assertIn("not sent yet", stderr)
 
 
 class Matcher(unittest.TestCase):
