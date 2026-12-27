@@ -32,6 +32,12 @@ class Catalog(unittest.TestCase):
                 self.assertEqual(self.entries[folder.name]["source"], pack.source(folder.name))
                 self.assertTrue(manifest["version"])
 
+    def test_the_marketplace_is_what_pack_writes(self):
+        # The release job stops on any difference, so a hand-edited layout fails here instead of on main.
+        # When this fails, run: python3 scripts/pack.py
+        written = (ROOT / ".claude-plugin" / "marketplace.json").read_bytes().replace(b"\r\n", b"\n")
+        self.assertEqual(written.decode("utf-8"), pack.marketplace_text())
+
     def test_no_listing_needs_the_rest_of_this_repository(self):
         # Without Git, Claude Code downloads only the marketplace file, so a path in it leads nowhere.
         for name, entry in self.entries.items():

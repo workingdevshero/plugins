@@ -47,6 +47,10 @@ The hooks start the `whodo` command directly, so it has to be on your `PATH`. On
 items are added without those details, agents can't ask a teammate through MCP, and Claude Code may report a
 failed hook each time one of them runs. Install the command, or turn the plugin off, to stop that.
 
+Stopping a question when `whodo` is missing or can't start needs Claude Code 2.1.295 or later. An older version
+ignores that setting, so there a question to a teammate goes ahead without being shown to you first. Update
+Claude Code with `claude update`.
+
 ## Try it with a local copy of Whodo
 
 Start Whodo, connect to it under the name `whodo-local`, and load the plugin from this folder:

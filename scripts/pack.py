@@ -58,16 +58,22 @@ def source(name):
     }
 
 
-def main(folder=None):
+def marketplace_text():
+    """The marketplace as this script writes it. The release stops when the file differs from this."""
     marketplace = json.loads(MARKETPLACE.read_text(encoding="utf-8"))
     entries = {entry["name"]: entry for entry in marketplace["plugins"]}
     for name in plugins():
         entries[name]["source"] = source(name)
-        if folder:
+    return json.dumps(marketplace, indent="\t", ensure_ascii=False) + "\n"
+
+
+def main(folder=None):
+    text = marketplace_text()
+    if folder:
+        for name in plugins():
             target = pathlib.Path(folder) / tag(name)
             target.mkdir(parents=True, exist_ok=True)
             (target / f"{name}.zip").write_bytes(pack(name))
-    text = json.dumps(marketplace, indent="\t", ensure_ascii=False) + "\n"
     # newline="\n", so a run on Windows does not rewrite the whole file with CRLF.
     MARKETPLACE.write_text(text, encoding="utf-8", newline="\n")
 
