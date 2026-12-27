@@ -1,5 +1,5 @@
 {
-	"description": "Adds the machine, folder and session to each item and question, and shows you a question before it goes to a teammate",
+	"description": "Adds the machine, folder and session to each item and question, shows you a question before it goes to a teammate, and keeps a renamed session's items up to date",
 	"hooks": {
 		"PreToolUse": [
 			{
@@ -32,6 +32,19 @@
 						"command": "sh",
 						"args": ["${CLAUDE_PLUGIN_ROOT}/scripts/hook.sh", "shell"],
 						"timeout": 10
+					}
+				]
+			}
+		],
+		"UserPromptSubmit": [
+			{
+				"hooks": [
+					{
+						"type": "command",
+						"command": "sh",
+						"args": ["${CLAUDE_PLUGIN_ROOT}/scripts/hook.sh", "prompt"],
+						"timeout": 30,
+						"async": true
 					}
 				]
 			}

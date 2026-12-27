@@ -53,6 +53,15 @@ class Hook(unittest.TestCase):
         self.assertEqual(run("shell", shell, installed=False), "")
 
 
+    def test_a_message_is_only_passed_on_when_the_session_has_a_name(self):
+        named = {"hook_event_name": "UserPromptSubmit", "session_title": "Whodo"}
+        arguments, passed = run("prompt", named).split("|", 1)
+        self.assertEqual(arguments, "hook claude")
+        self.assertEqual(json.loads(passed), named)
+        self.assertEqual(run("prompt", {"hook_event_name": "UserPromptSubmit"}), "")
+        self.assertEqual(run("prompt", named, installed=False), "")
+
+
 class Matcher(unittest.TestCase):
     def kinds(self, tool):
         hooks = json.loads((PLUGIN / "hooks" / "hooks.json").read_text(encoding="utf-8"))
