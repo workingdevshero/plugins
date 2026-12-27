@@ -57,11 +57,16 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
       - name: Release each plugin that has a new version
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          python3 scripts/pack.py zips
+          python scripts/pack.py zips
+          # That also rewrites the checksums, so a zip that differs from the merged one stops here.
+          git diff --exit-code .claude-plugin/marketplace.json
           for folder in zips/*; do
             tag=$(basename "$folder")
             released=$(gh release list --limit 1000 --json tagName --jq ".[] | select(.tagName == \"$tag\") | .tagName")
