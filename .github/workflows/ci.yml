@@ -10,7 +10,8 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # A release cut short can leave a tag with no zip, so a run on main always finishes.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   test:
@@ -44,6 +45,8 @@ jobs:
             tag=$(basename "$folder")
             released=$(gh release list --limit 1000 --json tagName --jq ".[] | select(.tagName == \"$tag\") | .tagName")
             [ -n "$released" ] || continue
+            # A release that stopped before its upload has nothing to compare with. The release job finishes it.
+            [ "$(gh release view "$tag" --json assets --jq '.assets | length')" != 0 ] || continue
             gh release download "$tag" --dir "released/$tag"
             cmp "$folder"/*.zip "released/$tag"/*.zip || { echo "$tag is already out. Raise the version in plugin.json."; exit 1; }
           done
@@ -70,6 +73,10 @@ jobs:
           for folder in zips/*; do
             tag=$(basename "$folder")
             released=$(gh release list --limit 1000 --json tagName --jq ".[] | select(.tagName == \"$tag\") | .tagName")
-            [ -z "$released" ] || continue
-            gh release create "$tag" "$folder"/*.zip --target "$GITHUB_SHA" --title "$tag" --notes "Claude Code installs this. See the plugin's README."
+            if [ -z "$released" ]; then
+              gh release create "$tag" "$folder"/*.zip --target "$GITHUB_SHA" --title "$tag" --notes "Claude Code installs this. See the plugin's README."
+            elif [ "$(gh release view "$tag" --json assets --jq '.assets | length')" = 0 ]; then
+              # It stopped before its upload.
+              gh release upload "$tag" "$folder"/*.zip
+            fi
           done
