@@ -40,6 +40,8 @@ def pack(name):
                 continue
             entry = zipfile.ZipInfo(relative.as_posix(), (1980, 1, 1, 0, 0, 0))
             entry.create_system = 3
+            # Every file is packed 0644, so the checksum is the same on a Windows checkout, which has no exec bit.
+            # A plugin script therefore installs non-executable: start it through its interpreter (python3 x.py), never ./x.
             entry.external_attr = 0o100644 << 16
             data = path.read_bytes()
             # A checkout on Windows can have other line endings. A NUL byte means a binary file, which is left as it is.
