@@ -2,7 +2,9 @@ import io
 import json
 import pathlib
 import sys
+import tempfile
 import unittest
+from unittest import mock
 import zipfile
 
 ROOT = pathlib.Path(__file__).parent.parent
@@ -42,6 +44,19 @@ class Catalog(unittest.TestCase):
         for name in (".claude-plugin/plugin.json", ".mcp.json", "README.md", "hooks/hooks.json"):
             self.assertIn(name, names)
         self.assertFalse([name for name in names if "test" in name])
+
+    def test_a_zip_has_text_with_lf_and_binary_files_as_they_are(self):
+        with tempfile.TemporaryDirectory() as root:
+            folder = pathlib.Path(root) / "plugins" / "demo"
+            folder.mkdir(parents=True)
+            (folder / "notes.md").write_bytes(b"one\r\ntwo\r\n")
+            image = b"\x89PNG\r\n\x1a\n\0\0\r\n"
+            (folder / "icon.png").write_bytes(image)
+            with mock.patch.object(pack, "ROOT", pathlib.Path(root)):
+                packed = pack.pack("demo")
+        with zipfile.ZipFile(io.BytesIO(packed)) as archive:
+            self.assertEqual(archive.read("notes.md"), b"one\ntwo\n")
+            self.assertEqual(archive.read("icon.png"), image)
 
     def test_plugins_in_other_repositories_install_without_an_ssh_key(self):
         # Claude Code clones the owner/repo shorthand of a git-subdir source over SSH.

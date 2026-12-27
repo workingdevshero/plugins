@@ -41,8 +41,11 @@ def pack(name):
             entry = zipfile.ZipInfo(relative.as_posix(), (1980, 1, 1, 0, 0, 0))
             entry.create_system = 3
             entry.external_attr = 0o100644 << 16
-            # A checkout on Windows can have other line endings.
-            archive.writestr(entry, path.read_bytes().replace(b"\r\n", b"\n"))
+            data = path.read_bytes()
+            # A checkout on Windows can have other line endings. A NUL byte means a binary file, which is left as it is.
+            if b"\0" not in data:
+                data = data.replace(b"\r\n", b"\n")
+            archive.writestr(entry, data)
     return packed.getvalue()
 
 
