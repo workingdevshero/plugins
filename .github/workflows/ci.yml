@@ -10,7 +10,7 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  # A release cut short can leave a tag with no zip, so a run on main always finishes.
+  # A run on main may be in the middle of a release.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -45,8 +45,6 @@ jobs:
             tag=$(basename "$folder")
             released=$(gh release list --limit 1000 --json tagName --jq ".[] | select(.tagName == \"$tag\") | .tagName")
             [ -n "$released" ] || continue
-            # A release that stopped before its upload has nothing to compare with. The release job finishes it.
-            [ "$(gh release view "$tag" --json assets --jq '.assets | length')" != 0 ] || continue
             gh release download "$tag" --dir "released/$tag"
             cmp "$folder"/*.zip "released/$tag"/*.zip || { echo "$tag is already out. Raise the version in plugin.json."; exit 1; }
           done
@@ -72,11 +70,10 @@ jobs:
           git diff --exit-code .claude-plugin/marketplace.json
           for folder in zips/*; do
             tag=$(basename "$folder")
-            released=$(gh release list --limit 1000 --json tagName --jq ".[] | select(.tagName == \"$tag\") | .tagName")
-            if [ -z "$released" ]; then
-              gh release create "$tag" "$folder"/*.zip --target "$GITHUB_SHA" --title "$tag" --notes "Claude Code installs this. See the plugin's README."
-            elif [ "$(gh release view "$tag" --json assets --jq '.assets | length')" = 0 ]; then
-              # It stopped before its upload.
-              gh release upload "$tag" "$folder"/*.zip
-            fi
+            # Publishing comes last, so a published release is complete. A run that was stopped leaves a draft, which this finishes.
+            draft=$(gh release list --limit 1000 --json tagName,isDraft --jq ".[] | select(.tagName == \"$tag\") | .isDraft")
+            [ "$draft" != false ] || continue
+            [ -n "$draft" ] || gh release create "$tag" --draft --target "$GITHUB_SHA" --title "$tag" --notes "Claude Code installs this. See the plugin's README."
+            gh release upload "$tag" "$folder"/*.zip --clobber
+            gh release edit "$tag" --draft=false --target "$GITHUB_SHA"
           done
