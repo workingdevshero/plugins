@@ -34,6 +34,11 @@ Last, run `/mcp` in a new session and sign in to Whodo there too. The rest of th
 - **A hook** that runs with each message you send, for `/rename`. If the session has added something to Whodo
   and you have renamed it since, it sends the session ID and the new name. Otherwise it sends nothing. Your
   message never leaves your machine through this hook.
+- **A hook** that runs with each message you send, and shows the agent the items its session added that aren't
+  finished, so it closes them when they're done. If the session has added something to Whodo, it sends the session
+  ID and gets those items back. Otherwise it sends nothing. Your message never leaves your machine through this
+  hook either, and it is sent without the list if Whodo can't be reached. It needs `whodo` 0.4.0 or later; an older
+  one does nothing here.
 
 The first hook also approves adding items, so Claude Code doesn't ask you about each one. It approves nothing
 else, and your own deny and ask rules still apply. A question goes to another person, so Claude Code

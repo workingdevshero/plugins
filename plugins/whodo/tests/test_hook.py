@@ -179,8 +179,8 @@ class Hooks(unittest.TestCase):
             self.assertNotIn("shell", hook)
 
     def test_the_hooks_that_do_not_ask_a_teammate_are_the_same(self):
-        self.assertEqual(len(GUARDED), 4)
-        self.assertEqual(len({hook["command"] for hook in GUARDED}), 1)
+        self.assertEqual(len(GUARDED), 5)
+        self.assertEqual(len({hook["command"].replace("hook claude-context\n", "hook claude\n") for hook in GUARDED}), 1)
 
     def test_no_hook_hides_an_error(self):
         # PowerShell reports a failed line on stderr and goes on, so nothing here needs a catch.
@@ -202,8 +202,15 @@ class Hooks(unittest.TestCase):
     def test_only_shell_commands_that_could_ask_are_checked(self):
         self.assertEqual({hook["if"] for hook in before("Bash")}, {"Bash(*whodo*ask*)", "PowerShell(*whodo*ask*)"})
 
-    def test_a_message_never_waits_for_whodo(self):
-        self.assertTrue(HOOKS["UserPromptSubmit"][0]["hooks"][0]["async"])
+    def test_a_message_waits_only_for_the_unfinished_items(self):
+        name, items = HOOKS["UserPromptSubmit"][0]["hooks"]
+        self.assertTrue(name["async"])
+        self.assertNotIn("claude-context", name["command"])
+        # Claude Code gives the agent what a hook prints only when it waits for it. whodo gives up after 6 seconds.
+        self.assertIn("hook claude-context\n", items["command"])
+        self.assertNotIn("async", items)
+        self.assertEqual(items["timeout"], 8)
+        self.assertNotIn("onFailure", items)
 
     def test_one_check_runs_whenever_a_session_starts(self):
         for source in ("startup", "resume", "clear", "fork", "compact"):
@@ -299,7 +306,8 @@ class WithWhodo(unittest.TestCase):
                 code, out, _ = shell.run(hook["command"])
                 self.assertEqual(code, 0)
                 self.assertEqual(json.loads(out), {"systemMessage": "caf\u00e9"})
-                self.assertEqual(shell.seen(), {"args": ["hook", "claude"], "input": '{"hook_event_name": "PreToolUse", "cwd": "/caf\u00e9"}'})
+                word = "claude-context" if "claude-context" in hook["command"] else "claude"
+                self.assertEqual(shell.seen(), {"args": ["hook", word], "input": '{"hook_event_name": "PreToolUse", "cwd": "/caf\u00e9"}'})
 
         self.check(test)
 
