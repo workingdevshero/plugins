@@ -231,7 +231,7 @@ class WithoutWhodo(unittest.TestCase):
                 self.assertIn(words, message)
             context = answer["hookSpecificOutput"]
             self.assertEqual(context["hookEventName"], "SessionStart")
-            for words in ("cannot find the whodo command", "is blocked", install, "does not run the installer"):
+            for words in ("cannot find the whodo command", "tool is blocked", "in a shell fails", "such as npx", install, "does not run the installer"):
                 self.assertIn(words, context["additionalContext"])
 
         self.check(test)

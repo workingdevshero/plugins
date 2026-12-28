@@ -44,12 +44,15 @@ leaves every other command alone. A script that runs `whodo ask` inside it isn't
 
 The hooks need the `whodo` command on your `PATH`, from the installer above or from npm. When a session starts
 without it, a hook tells you once, with the line that installs it, and tells the agent too. Until you install it,
-items are added without those details, and a question to a teammate is stopped, not sent. The other hooks stay quiet.
+items are added without those details, and a question to a teammate through MCP is stopped, not sent. A `whodo ask`
+in a shell fails, because there is no `whodo` to run it, and the agent is told not to reach it another way, such as
+`npx`. The other hooks stay quiet.
 
 They start `whodo` through the shell your system already has: `sh`, Git Bash, or PowerShell on Windows without Git
 Bash. They run nothing else and download nothing.
 
-If `whodo` is there but can't start, or takes too long, a question to a teammate is stopped too. That needs Claude
+If `whodo` is there but can't start, or takes too long, a question to a teammate through MCP is stopped too. The hook
+for shell commands lets the command run then. That needs Claude
 Code 2.1.295 or later. An older version sends the question without showing it to you first, so update Claude Code
 with `claude update`.
 
