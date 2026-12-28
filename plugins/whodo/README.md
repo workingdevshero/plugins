@@ -48,7 +48,9 @@ hook tells you once, with the line that installs it, and tells the agent too. Un
 added without those details and agents can't ask a teammate. The other hooks stay quiet: they run through the
 shell your system already has (`sh`, Git Bash, or PowerShell on Windows without Git Bash), and only start `whodo`
 when it is there. That check runs no other program and downloads nothing. The hook for a question to a teammate
-still starts `whodo` directly, so when it's missing the question is stopped, not sent.
+still starts `whodo` directly, so when it's missing the question is stopped, not sent. On Windows with only the
+`whodo` from npm, a shell command that runs `whodo ask` is stopped too, because the agent's shell could still start
+that one and nothing would show you the question first.
 
 Stopping a question when `whodo` is missing or can't start needs Claude Code 2.1.295 or later. An older version
 ignores that setting, so there a question to a teammate goes ahead without being shown to you first. Update

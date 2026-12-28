@@ -36,6 +36,9 @@ def at_start(source):
 
 
 GUARDED = [hook for hook in every_hook() if hook not in before(ASK) and hook not in HOOKS["SessionStart"][0]["hooks"] + HOOKS["SessionStart"][1]["hooks"]]
+# The hooks on a shell command that could ask a teammate. The rest of GUARDED is adding an item and sending a message.
+GATES = before("Bash")
+QUIET = [hook for hook in GUARDED if hook not in GATES]
 
 
 def shells():
@@ -147,9 +150,10 @@ class Hooks(unittest.TestCase):
         self.assertNotIn("shell", hook)
 
     def test_the_other_hooks_run_whodo_only_when_it_is_there(self):
-        self.assertEqual(len(GUARDED), 4)
-        for hook in GUARDED:
-            self.assertEqual(hook["command"], GUARDED[0]["command"])
+        self.assertEqual((len(QUIET), len(GATES)), (2, 2))
+        for group in (QUIET, GATES):
+            for hook in group:
+                self.assertEqual(hook["command"], group[0]["command"])
             # No "args" and no "shell": Claude Code picks sh, Git Bash or PowerShell, whichever the machine has.
             self.assertNotIn("args", hook)
             self.assertNotIn("shell", hook)
@@ -233,7 +237,14 @@ class WithoutWhodo(unittest.TestCase):
             message = json.loads(out)["systemMessage"]
             self.assertIn(PS_INSTALL, message)
             self.assertIn("npm", message)
-            self.assertEqual(shell.run(GUARDED[0]["command"]), (0, "", ""))
+            for hook in QUIET:
+                self.assertEqual(shell.run(hook["command"]), (0, "", ""))
+            # The agent's shell could still start the npm whodo, and nothing would show the question first, so it is denied.
+            for hook in GATES:
+                code, out, err = shell.run(hook["command"])
+                self.assertEqual((code, out), (2, ""))
+                for words in ("whodo ask", "npm", "not sent", PS_INSTALL):
+                    self.assertIn(words, err)
 
         self.check(test)
 
