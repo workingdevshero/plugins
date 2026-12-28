@@ -124,7 +124,12 @@ class Shell:
         else:
             argv = self.argv + [command]
         result = subprocess.run(argv, input=stdin, capture_output=True, cwd=self.folder, env=self.env, timeout=60)
-        return result.returncode, result.stdout.decode("utf-8"), result.stderr.decode("utf-8", "replace")
+        err = result.stderr.decode("utf-8", "replace")
+        # Windows PowerShell reports its own start-up ("Preparing modules for first use") as progress records on stderr.
+        # Claude Code doesn't show stderr from a hook that exits 0, and these come from PowerShell, not from the hook.
+        if err.startswith("#< CLIXML") and all(f'S="{kind}"' not in err for kind in ("Error", "warning", "information")):
+            err = ""
+        return result.returncode, result.stdout.decode("utf-8"), err
 
 
 class Hooks(unittest.TestCase):
