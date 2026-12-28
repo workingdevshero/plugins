@@ -128,11 +128,14 @@ class Shell:
         else:
             argv = self.argv + [command]
         result = subprocess.run(argv, input=stdin, capture_output=True, cwd=self.folder, env=self.env, timeout=60)
-        err = result.stderr.decode("utf-8", "replace")
-        # Windows PowerShell reports its own start-up ("Preparing modules for first use") as progress records on stderr.
-        # Claude Code doesn't show stderr from a hook that exits 0, and these come from PowerShell, not from the hook.
-        if err.startswith("#< CLIXML") and all(f'S="{kind}"' not in err for kind in ("Error", "warning", "information")):
-            err = ""
+        self.raw_err = err = result.stderr.decode("utf-8", "replace")
+        # Windows PowerShell reports its own start-up ("Preparing modules for first use") as progress records on stderr,
+        # as CLIXML. These come from PowerShell, not from the hook, so leave out a block that holds nothing else.
+        if err.startswith("#< CLIXML"):
+            def progress_only(block):
+                return "" if all(f'S="{kind}"' not in block[0] for kind in ("Error", "warning", "information")) else block[0]
+
+            err = re.sub(r"<Objs .*?</Objs>", progress_only, err[len("#< CLIXML"):], flags=re.S).lstrip("\r\n")
         return result.returncode, result.stdout.decode("utf-8"), err
 
 
@@ -264,7 +267,7 @@ class WithWhodo(unittest.TestCase):
                 shell.install_whodo(exit_code=2)
                 for hook in GUARDED:
                     code, _, err = shell.run(hook["command"])
-                    self.assertEqual((code, err.replace("\r\n", "\n")), (2, REASON + "\n"))
+                    self.assertEqual((code, err.replace("\r\n", "\n")), (2, REASON + "\n"), ascii(shell.raw_err))
 
 
 if __name__ == "__main__":
