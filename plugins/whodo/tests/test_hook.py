@@ -1,6 +1,7 @@
 """Tests what Claude Code is told to run, and when. The whodo command has its own tests for the rest."""
 
 import base64
+import functools
 import json
 import os
 import pathlib
@@ -19,14 +20,32 @@ WINDOWS = sys.platform == "win32"
 SH_INSTALL = "curl -fsSL https://whodo.dev/install | sh"
 PS_INSTALL = "irm https://whodo.dev/install.ps1 | iex"
 REASON = "Whodo: this question goes to a teammate, so it waits for caf\u00e9."
-# Shell commands that run whodo ask, and ones that only match the gate's *whodo*ask* without running it.
-ASKS = ("whodo ask bob 'is the build green?'", "cd /tmp && Whodo  ask bob hi", "C:\\npm\\whodo.cmd ask bob hi", 'bash -c "whodo ask bob hi"', "echo hi\nwhodo\task bob", '"whodo" ask bob hi', "whodo 'ask' bob hi", 'whodo "ask" bob hi', "'C:\\npm\\whodo.cmd' ask bob hi")
-NOT_ASKS = ("cat plugins/whodo/tasks.md", 'git commit -m "whodo: fix task list"', "grep -r whodo . | grep -i task", "whodo-asker run", "whodo askew")
+# The whodo command as npm packs it: a script that Node.js runs. It does what the stand-in in install_whodo does.
+NPM_WHODO = """#!/usr/bin/env node
+const fs = require("fs");
+fs.writeFileSync("seen.json", JSON.stringify({ args: process.argv.slice(2), input: fs.readFileSync(0, "utf8") }));
+fs.writeSync(1, JSON.stringify({ systemMessage: "caf\\u00e9" }) + "\\n");
+const code = Number(process.env.STAND_IN_EXIT);
+if (code) fs.writeSync(2, process.env.STAND_IN_REASON + "\\n");
+process.exit(code);
+"""
 
 
-def tool_input(command):
-    """What Claude Code hands a PreToolUse hook for a shell command. The description says whodo ask, the command may not."""
-    return json.dumps({"hook_event_name": "PreToolUse", "tool_name": "Bash", "tool_input": {"command": command, "description": "Not whodo ask"}}).encode("utf-8")
+@functools.cache
+def npm_folder():
+    """The folder npm puts whodo in, after a real `npm install --global`. On Windows that writes whodo, whodo.cmd and
+    whodo.ps1, and no whodo.exe."""
+    folder = pathlib.Path(tempfile.mkdtemp())
+    unittest.addModuleCleanup(shutil.rmtree, folder, True)
+    package = folder / "package"
+    package.mkdir()
+    (package / "package.json").write_text(json.dumps({"name": "whodo-stand-in", "version": "1.0.0", "bin": {"whodo": "whodo.js"}}), encoding="utf-8")
+    (package / "whodo.js").write_text(NPM_WHODO, encoding="utf-8", newline="\n")
+    npm = shutil.which("npm")
+    subprocess.run([npm, "pack", "--silent"], cwd=package, check=True, capture_output=True, timeout=60)
+    install = [npm, "install", "--global", "--offline", "--no-audit", "--no-fund", "--prefix", str(folder / "global"), str(package / "whodo-stand-in-1.0.0.tgz")]
+    subprocess.run(install, cwd=folder, check=True, capture_output=True, timeout=60)
+    return folder / "global" if WINDOWS else folder / "global" / "bin"
 
 
 def before(tool):
@@ -44,9 +63,8 @@ def at_start(source):
 
 
 GUARDED = [hook for hook in every_hook() if hook not in before(ASK) and hook not in HOOKS["SessionStart"][0]["hooks"] + HOOKS["SessionStart"][1]["hooks"]]
-# The hooks on a shell command that could ask a teammate. The rest of GUARDED is adding an item and sending a message.
-GATES = before("Bash")
-QUIET = [hook for hook in GUARDED if hook not in GATES]
+# Every hook that starts whodo.
+STARTERS = GUARDED + before(ASK)
 
 
 def shells():
@@ -119,14 +137,16 @@ class Shell:
             encoding="utf-8",
         )
 
-    def install_npm_whodo(self):
-        """What npm puts on the PATH on Windows: scripts, which a hook can't start without a shell."""
-        (self.bin / "whodo").write_text("#!/bin/sh\necho npm\n", encoding="utf-8")
-        (self.bin / "whodo.cmd").write_text("@echo npm\r\n", encoding="utf-8")
-        (self.bin / "whodo.ps1").write_text("'npm'\r\n", encoding="utf-8")
-        if not WINDOWS:
-            (self.bin / "whodo").chmod(0o755)
-            self.env["OS"] = "Windows_NT"
+    def install_npm_whodo(self, exit_code=0):
+        """The same stand-in, installed by npm. Node.js comes last on the PATH, in case its folder has a whodo too."""
+        node = str(pathlib.Path(shutil.which("node")).parent)
+        self.env["PATH"] = os.pathsep.join([str(npm_folder()), self.env["PATH"], node])
+        self.env.update(STAND_IN_EXIT=str(exit_code), STAND_IN_REASON=REASON)
+
+    def install_broken_whodo(self):
+        broken = self.bin / ("whodo.exe" if WINDOWS else "whodo")
+        broken.write_bytes(b"\x7fELF\0not a program\n")
+        broken.chmod(0o755)
 
     def seen(self):
         path = self.folder / "seen.json"
@@ -151,20 +171,16 @@ class Shell:
 
 
 class Hooks(unittest.TestCase):
-    def test_a_question_to_a_teammate_starts_whodo_without_a_shell(self):
-        # With "args", Claude Code starts the program itself, so nothing but whodo can let a question through.
-        (hook,) = before(ASK)
-        self.assertEqual((hook["command"], hook["args"]), ("whodo", ["hook", "claude"]))
-        self.assertNotIn("shell", hook)
+    def test_every_hook_runs_in_the_shell_the_machine_has(self):
+        # With "args", Claude Code starts the program itself, and on Windows it can't start what npm installs. Without
+        # "args" and "shell" it picks sh, Git Bash or PowerShell.
+        for hook in every_hook():
+            self.assertNotIn("args", hook)
+            self.assertNotIn("shell", hook)
 
-    def test_the_other_hooks_run_whodo_only_when_it_is_there(self):
-        self.assertEqual((len(QUIET), len(GATES)), (2, 2))
-        for group in (QUIET, GATES):
-            for hook in group:
-                self.assertEqual(hook["command"], group[0]["command"])
-                # No "args" and no "shell": Claude Code picks sh, Git Bash or PowerShell, whichever the machine has.
-                self.assertNotIn("args", hook)
-                self.assertNotIn("shell", hook)
+    def test_the_hooks_that_do_not_ask_a_teammate_are_the_same(self):
+        self.assertEqual(len(GUARDED), 4)
+        self.assertEqual(len({hook["command"] for hook in GUARDED}), 1)
 
     def test_no_hook_hides_an_error(self):
         # PowerShell reports a failed line on stderr and goes on, so nothing here needs a catch.
@@ -237,37 +253,38 @@ class WithoutWhodo(unittest.TestCase):
 
         self.check(test)
 
-    def test_whodo_from_npm_counts_as_missing_on_windows(self):
+    def test_a_question_to_a_teammate_is_stopped_and_says_why(self):
         def test(shell, name):
-            shell.install_npm_whodo()
-            code, out, err = shell.run(at_start("startup")[0]["command"])
-            self.assertEqual((code, err), (0, ""))
-            message = json.loads(out)["systemMessage"]
-            self.assertIn(PS_INSTALL, message)
-            self.assertIn("npm", message)
-            for hook in QUIET:
-                self.assertEqual(shell.run(hook["command"]), (0, "", ""))
-            # The agent's shell could still start the npm whodo, and nothing would show the question first, so it is denied.
-            for hook in GATES:
-                for command in ASKS:
-                    code, out, err = shell.run(hook["command"], tool_input(command))
-                    self.assertEqual((code, out), (2, ""), command)
-                    for words in ("whodo ask", "npm", "not sent", PS_INSTALL):
-                        self.assertIn(words, err)
-                # Claude Code runs this hook for any command matching *whodo*ask*, so the rest go ahead.
-                for command in NOT_ASKS:
-                    self.assertEqual(shell.run(hook["command"], tool_input(command)), (0, "", ""), command)
+            code, out, err = shell.run(before(ASK)[0]["command"])
+            self.assertEqual((code, out), (2, ""))
+            for words in ("not sent", "not installed", "PATH", PS_INSTALL if WINDOWS or name == "pwsh" else SH_INSTALL):
+                self.assertIn(words, err)
+
+        self.check(test)
+
+    def test_whodo_that_cannot_start_is_a_failure_and_not_a_yes(self):
+        # Then "onFailure" stops a question. Exit code 2 would stop everything else as well.
+        def test(shell, name):
+            shell.install_broken_whodo()
+            for hook in STARTERS:
+                self.assertNotIn(shell.run(hook["command"])[0], (0, 2))
 
         self.check(test)
 
 
 class WithWhodo(unittest.TestCase):
-    def check(self, test):
+    """Each test runs with whodo as a program, like the installer's, and with whodo from npm."""
+
+    def check(self, test, exit_code=0):
         for name, argv, form in shells():
-            with self.subTest(name):
-                shell = Shell(self, argv, form)
-                shell.install_whodo()
-                test(shell)
+            for install in (Shell.install_whodo, Shell.install_npm_whodo):
+                with self.subTest(f"{name}, {install.__name__}"):
+                    if install is Shell.install_npm_whodo and not shutil.which("npm"):
+                        self.assertNotIn("CI", os.environ, "CI has to test whodo from npm")
+                        self.skipTest("npm isn't installed")
+                    shell = Shell(self, argv, form)
+                    install(shell, exit_code)
+                    test(shell)
 
     def test_a_new_session_says_nothing(self):
         def test(shell):
@@ -278,7 +295,7 @@ class WithWhodo(unittest.TestCase):
 
     def test_the_hooks_hand_whodo_their_input_and_pass_on_its_answer(self):
         def test(shell):
-            for hook in GUARDED:
+            for hook in STARTERS:
                 code, out, _ = shell.run(hook["command"])
                 self.assertEqual(code, 0)
                 self.assertEqual(json.loads(out), {"systemMessage": "caf\u00e9"})
@@ -289,13 +306,12 @@ class WithWhodo(unittest.TestCase):
     def test_the_hooks_pass_on_how_whodo_exited_and_why(self):
         # Exit code 2 denies a shell command that asks a teammate, and Claude Code shows whodo's stderr as the reason,
         # so both have to reach it unchanged: not wrapped by PowerShell as an error record or as CLIXML.
-        for name, argv, form in shells():
-            with self.subTest(name):
-                shell = Shell(self, argv, form)
-                shell.install_whodo(exit_code=2)
-                for hook in GUARDED:
-                    code, _, err = shell.run(hook["command"])
-                    self.assertEqual((code, err.replace("\r\n", "\n")), (2, REASON + "\n"), ascii(shell.raw_err))
+        def test(shell):
+            for hook in STARTERS:
+                code, _, err = shell.run(hook["command"])
+                self.assertEqual((code, err.replace("\r\n", "\n")), (2, REASON + "\n"), ascii(shell.raw_err))
+
+        self.check(test, exit_code=2)
 
 
 if __name__ == "__main__":

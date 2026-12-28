@@ -42,19 +42,16 @@ always shows it to you first. That also means an agent running unattended can't 
 Another hook looks at each shell command on your machine, and shows you one that runs `whodo ask`. It
 leaves every other command alone. A script that runs `whodo ask` inside it isn't caught.
 
-The hooks need the `whodo` command on your `PATH`. On Windows that has to be the `whodo.exe` from the installer
-above, because Claude Code can't start the one from npm without a shell. When a session starts without it, a
-hook tells you once, with the line that installs it, and tells the agent too. Until you install it, items are
-added without those details and agents can't ask a teammate. The other hooks stay quiet: they run through the
-shell your system already has (`sh`, Git Bash, or PowerShell on Windows without Git Bash), and only start `whodo`
-when it is there. That check runs no other program and downloads nothing. The hook for a question to a teammate
-still starts `whodo` directly, so when it's missing the question is stopped, not sent. On Windows with only the
-`whodo` from npm, a shell command that runs `whodo ask` is stopped too, because the agent's shell could still start
-that one and nothing would show you the question first.
+The hooks need the `whodo` command on your `PATH`, from the installer above or from npm. When a session starts
+without it, a hook tells you once, with the line that installs it, and tells the agent too. Until you install it,
+items are added without those details, and a question to a teammate is stopped, not sent. The other hooks stay quiet.
 
-Stopping a question when `whodo` is missing or can't start needs Claude Code 2.1.295 or later. An older version
-ignores that setting, so there a question to a teammate goes ahead without being shown to you first. Update
-Claude Code with `claude update`.
+They start `whodo` through the shell your system already has: `sh`, Git Bash, or PowerShell on Windows without Git
+Bash. They run nothing else and download nothing.
+
+If `whodo` is there but can't start, or takes too long, a question to a teammate is stopped too. That needs Claude
+Code 2.1.295 or later. An older version sends the question without showing it to you first, so update Claude Code
+with `claude update`.
 
 ## Try it with a local copy of Whodo
 
