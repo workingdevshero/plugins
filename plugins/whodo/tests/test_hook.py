@@ -18,6 +18,7 @@ HOOKS = json.loads((PLUGIN / "hooks" / "hooks.json").read_text(encoding="utf-8")
 WINDOWS = sys.platform == "win32"
 SH_INSTALL = "curl -fsSL https://whodo.dev/install | sh"
 PS_INSTALL = "irm https://whodo.dev/install.ps1 | iex"
+REASON = "Whodo: this question goes to a teammate, so it waits for caf\u00e9."
 
 
 def before(tool):
@@ -85,6 +86,8 @@ class Shell:
     def install_whodo(self, exit_code=0):
         """A whodo that records its arguments and input, and answers with JSON that isn't ASCII.
 
+        When it exits non-zero it says why on stderr, as whodo does: Claude Code shows that reason when it denies a command.
+
         It is this Python under the name whodo, so on Windows it is a real .exe. `whodo hook claude` then runs the file
         named hook in the current folder, with ["hook", "claude"] as its sys.argv.
         """
@@ -100,6 +103,7 @@ class Shell:
             "import json, pathlib, sys\n"
             "pathlib.Path('seen.json').write_text(json.dumps({'args': sys.argv, 'input': sys.stdin.buffer.read().decode('utf-8')}), encoding='utf-8')\n"
             "sys.stdout.buffer.write(json.dumps({'systemMessage': 'caf\\u00e9'}, ensure_ascii=False).encode('utf-8') + b'\\n')\n"
+            f"sys.stderr.buffer.write({REASON!r}.encode('utf-8') + b'\\n') if {exit_code} else None\n"
             f"sys.exit({exit_code})\n",
             encoding="utf-8",
         )
@@ -251,13 +255,16 @@ class WithWhodo(unittest.TestCase):
 
         self.check(test)
 
-    def test_the_hooks_pass_on_how_whodo_exited(self):
-        # Exit code 2 denies a shell command that asks a teammate, so it has to reach Claude Code.
+    def test_the_hooks_pass_on_how_whodo_exited_and_why(self):
+        # Exit code 2 denies a shell command that asks a teammate, and Claude Code shows whodo's stderr as the reason,
+        # so both have to reach it unchanged: not wrapped by PowerShell as an error record or as CLIXML.
         for name, argv, form in shells():
             with self.subTest(name):
                 shell = Shell(self, argv, form)
                 shell.install_whodo(exit_code=2)
-                self.assertEqual(shell.run(GUARDED[0]["command"])[0], 2)
+                for hook in GUARDED:
+                    code, _, err = shell.run(hook["command"])
+                    self.assertEqual((code, err.replace("\r\n", "\n")), (2, REASON + "\n"))
 
 
 if __name__ == "__main__":
