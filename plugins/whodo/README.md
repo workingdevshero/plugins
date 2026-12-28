@@ -42,14 +42,18 @@ always shows it to you first. That also means an agent running unattended can't 
 Another hook looks at each shell command on your machine, and shows you one that runs `whodo ask`. It
 leaves every other command alone. A script that runs `whodo ask` inside it isn't caught.
 
-The hooks start the `whodo` command directly, so it has to be on your `PATH`. On Windows that has to be the
-`whodo.exe` from the installer above, because Claude Code can't start the one from npm without a shell. Without it,
-items are added without those details, agents can't ask a teammate through MCP, and Claude Code may report a
-failed hook each time one of them runs. Install the command, or turn the plugin off, to stop that.
+The hooks need the `whodo` command on your `PATH`, from the installer above or from npm. When a session starts
+without it, a hook tells you once, with the line that installs it, and tells the agent too. Until you install it,
+items are added without those details, and a question to a teammate through MCP is stopped, not sent. A `whodo ask`
+in a shell fails, because there is no `whodo` to run it, and the agent is told not to reach it another way, such as
+`npx`. The other hooks stay quiet.
 
-Stopping a question when `whodo` is missing or can't start needs Claude Code 2.1.295 or later. An older version
-ignores that setting, so there a question to a teammate goes ahead without being shown to you first. Update
-Claude Code with `claude update`.
+They start `whodo` through the shell your system already has: `sh`, Git Bash, or PowerShell on Windows without Git
+Bash. They run nothing else and download nothing.
+
+If `whodo` is there but can't start, or takes too long, a question to a teammate through MCP is stopped too. The
+hook for shell commands lets the command run then. That needs Claude Code 2.1.295 or later. An older version sends
+the question without showing it to you first, so update Claude Code with `claude update`.
 
 ## Try it with a local copy of Whodo
 

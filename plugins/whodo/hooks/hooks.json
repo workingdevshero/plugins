@@ -1,15 +1,37 @@
 {
-	"description": "Adds the machine, folder and session to each item and question, shows you a question before it goes to a teammate, and keeps a renamed session's items up to date",
+	"description": "Adds the machine, folder and session to each item and question, shows you a question before it goes to a teammate, keeps a renamed session's items up to date, and says once when the whodo command is missing",
 	"hooks": {
+		"SessionStart": [
+			{
+				"matcher": "startup|resume|clear|fork",
+				"hooks": [
+					{
+						"type": "command",
+						"command": "set x `# <#`\ni='curl -fsSL https://whodo.dev/install | sh'; t='in a terminal'\nif [ \"$OS\" = Windows_NT ]; then i='irm https://whodo.dev/install.ps1 | iex'; t='in PowerShell'; fi\ncommand -v whodo >/dev/null 2>&1 && exit 0\nprintf '{\"systemMessage\":\"Whodo: the whodo command is not installed, or is not on your PATH. Until it is, items are added without their machine, folder and session, and agents cannot ask a teammate. To install it, run this %s, then start a new session:\\\\n  %s\",\"hookSpecificOutput\":{\"hookEventName\":\"SessionStart\",\"additionalContext\":\"The whodo plugin cannot find the whodo command: it is not installed, or is not on the PATH. Until it is installed, items added to Whodo go without their machine, folder and session, and the ask_teammate tool is blocked and whodo ask in a shell fails, so asking a teammate will not work. The agent does not try to reach whodo another way, such as npx, because that would send a question the person has not seen. The person has been shown the command that installs it (%s). Whether to install it is their decision, so the agent does not run the installer.\"}}\\n' \"$t\" \"$i\" \"$i\"\nexit 0\n#>\n$ProgressPreference = 'SilentlyContinue'\nif (Get-Command whodo -CommandType Application -ErrorAction Ignore) { exit 0 }\n'{\"systemMessage\":\"Whodo: the whodo command is not installed, or is not on your PATH. Until it is, items are added without their machine, folder and session, and agents cannot ask a teammate. To install it, run this in PowerShell, then start a new session:\\n  irm https://whodo.dev/install.ps1 | iex\",\"hookSpecificOutput\":{\"hookEventName\":\"SessionStart\",\"additionalContext\":\"The whodo plugin cannot find the whodo command: it is not installed, or is not on the PATH. Until it is installed, items added to Whodo go without their machine, folder and session, and the ask_teammate tool is blocked and whodo ask in a shell fails, so asking a teammate will not work. The agent does not try to reach whodo another way, such as npx, because that would send a question the person has not seen. The person has been shown the command that installs it (irm https://whodo.dev/install.ps1 | iex). Whether to install it is their decision, so the agent does not run the installer.\"}}'\nexit 0",
+						"timeout": 10
+					}
+				]
+			},
+			{
+				"matcher": "compact",
+				"hooks": [
+					{
+						"type": "command",
+						"command": "set x `# <#`\ni='curl -fsSL https://whodo.dev/install | sh'; t='in a terminal'\nif [ \"$OS\" = Windows_NT ]; then i='irm https://whodo.dev/install.ps1 | iex'; t='in PowerShell'; fi\ncommand -v whodo >/dev/null 2>&1 && exit 0\nprintf '{\"hookSpecificOutput\":{\"hookEventName\":\"SessionStart\",\"additionalContext\":\"The whodo plugin cannot find the whodo command: it is not installed, or is not on the PATH. Until it is installed, items added to Whodo go without their machine, folder and session, and the ask_teammate tool is blocked and whodo ask in a shell fails, so asking a teammate will not work. The agent does not try to reach whodo another way, such as npx, because that would send a question the person has not seen. The person has been shown the command that installs it (%s). Whether to install it is their decision, so the agent does not run the installer.\"}}\\n' \"$i\"\nexit 0\n#>\n$ProgressPreference = 'SilentlyContinue'\nif (Get-Command whodo -CommandType Application -ErrorAction Ignore) { exit 0 }\n'{\"hookSpecificOutput\":{\"hookEventName\":\"SessionStart\",\"additionalContext\":\"The whodo plugin cannot find the whodo command: it is not installed, or is not on the PATH. Until it is installed, items added to Whodo go without their machine, folder and session, and the ask_teammate tool is blocked and whodo ask in a shell fails, so asking a teammate will not work. The agent does not try to reach whodo another way, such as npx, because that would send a question the person has not seen. The person has been shown the command that installs it (irm https://whodo.dev/install.ps1 | iex). Whether to install it is their decision, so the agent does not run the installer.\"}}'\nexit 0",
+						"timeout": 10
+					}
+				]
+			}
+		],
 		"PreToolUse": [
 			{
 				"matcher": "^mcp__(plugin_whodo_whodo|whodo-local)__add_item$",
 				"hooks": [
 					{
 						"type": "command",
-						"command": "whodo",
-						"args": ["hook", "claude"],
-						"timeout": 10
+						"command": "set x `# <#`\ncommand -v whodo >/dev/null 2>&1 || exit 0\nexec whodo hook claude\n#>\n$ProgressPreference = 'SilentlyContinue'\n$w = Get-Command whodo -CommandType Application -ErrorAction Ignore | Select-Object -First 1\nif (-not $w) { exit 0 }\n[Console]::OutputEncoding = New-Object Text.UTF8Encoding $false\n$global:LASTEXITCODE = 1\n& $w hook claude\nexit $LASTEXITCODE",
+						"timeout": 10,
+						"onFailure": "continue"
 					}
 				]
 			},
@@ -18,8 +40,7 @@
 				"hooks": [
 					{
 						"type": "command",
-						"command": "whodo",
-						"args": ["hook", "claude"],
+						"command": "set x `# <#`\nif ! command -v whodo >/dev/null 2>&1; then\n  if [ \"$OS\" = Windows_NT ]; then echo 'Whodo: this question was not sent. The whodo command shows it to you first, and it is not installed, or is not on your PATH. To install it, run this in PowerShell, then start a new session: irm https://whodo.dev/install.ps1 | iex' >&2; else echo 'Whodo: this question was not sent. The whodo command shows it to you first, and it is not installed, or is not on your PATH. To install it, run this in a terminal, then start a new session: curl -fsSL https://whodo.dev/install | sh' >&2; fi\n  exit 2\nfi\nexec whodo hook claude\n#>\n$ProgressPreference = 'SilentlyContinue'\n$w = Get-Command whodo -CommandType Application -ErrorAction Ignore | Select-Object -First 1\nif (-not $w) { [Console]::Error.WriteLine('Whodo: this question was not sent. The whodo command shows it to you first, and it is not installed, or is not on your PATH. To install it, run this in PowerShell, then start a new session: irm https://whodo.dev/install.ps1 | iex'); exit 2 }\n[Console]::OutputEncoding = New-Object Text.UTF8Encoding $false\n$global:LASTEXITCODE = 1\n& $w hook claude\nexit $LASTEXITCODE",
 						"timeout": 10,
 						"onFailure": "block"
 					}
@@ -30,17 +51,17 @@
 				"hooks": [
 					{
 						"type": "command",
-						"command": "whodo",
-						"args": ["hook", "claude"],
+						"command": "set x `# <#`\ncommand -v whodo >/dev/null 2>&1 || exit 0\nexec whodo hook claude\n#>\n$ProgressPreference = 'SilentlyContinue'\n$w = Get-Command whodo -CommandType Application -ErrorAction Ignore | Select-Object -First 1\nif (-not $w) { exit 0 }\n[Console]::OutputEncoding = New-Object Text.UTF8Encoding $false\n$global:LASTEXITCODE = 1\n& $w hook claude\nexit $LASTEXITCODE",
 						"if": "Bash(*whodo*ask*)",
-						"timeout": 10
+						"timeout": 10,
+						"onFailure": "continue"
 					},
 					{
 						"type": "command",
-						"command": "whodo",
-						"args": ["hook", "claude"],
+						"command": "set x `# <#`\ncommand -v whodo >/dev/null 2>&1 || exit 0\nexec whodo hook claude\n#>\n$ProgressPreference = 'SilentlyContinue'\n$w = Get-Command whodo -CommandType Application -ErrorAction Ignore | Select-Object -First 1\nif (-not $w) { exit 0 }\n[Console]::OutputEncoding = New-Object Text.UTF8Encoding $false\n$global:LASTEXITCODE = 1\n& $w hook claude\nexit $LASTEXITCODE",
 						"if": "PowerShell(*whodo*ask*)",
-						"timeout": 10
+						"timeout": 10,
+						"onFailure": "continue"
 					}
 				]
 			}
@@ -50,8 +71,7 @@
 				"hooks": [
 					{
 						"type": "command",
-						"command": "whodo",
-						"args": ["hook", "claude"],
+						"command": "set x `# <#`\ncommand -v whodo >/dev/null 2>&1 || exit 0\nexec whodo hook claude\n#>\n$ProgressPreference = 'SilentlyContinue'\n$w = Get-Command whodo -CommandType Application -ErrorAction Ignore | Select-Object -First 1\nif (-not $w) { exit 0 }\n[Console]::OutputEncoding = New-Object Text.UTF8Encoding $false\n$global:LASTEXITCODE = 1\n& $w hook claude\nexit $LASTEXITCODE",
 						"timeout": 30,
 						"async": true
 					}
