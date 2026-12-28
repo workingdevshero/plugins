@@ -51,10 +51,9 @@ in a shell fails, because there is no `whodo` to run it, and the agent is told n
 They start `whodo` through the shell your system already has: `sh`, Git Bash, or PowerShell on Windows without Git
 Bash. They run nothing else and download nothing.
 
-If `whodo` is there but can't start, or takes too long, a question to a teammate through MCP is stopped too. The hook
-for shell commands lets the command run then. That needs Claude
-Code 2.1.295 or later. An older version sends the question without showing it to you first, so update Claude Code
-with `claude update`.
+If `whodo` is there but can't start, or takes too long, a question to a teammate through MCP is stopped too. The
+hook for shell commands lets the command run then. That needs Claude Code 2.1.295 or later. An older version sends
+the question without showing it to you first, so update Claude Code with `claude update`.
 
 ## Try it with a local copy of Whodo
 
