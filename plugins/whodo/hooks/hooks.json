@@ -1,5 +1,5 @@
 {
-	"description": "Adds the machine, folder and session to each item and question, shows you a question before it goes to a teammate, keeps a renamed session's items up to date, and says once when the whodo command is missing",
+	"description": "Adds the machine, folder and session to each item and question, shows you a question before it goes to a teammate, keeps a renamed session's items up to date, shows the agent its unfinished items with each message, and says once when the whodo command is missing",
 	"hooks": {
 		"SessionStart": [
 			{
@@ -74,6 +74,11 @@
 						"command": "set x `# <#`\ncommand -v whodo >/dev/null 2>&1 || exit 0\nexec whodo hook claude\n#>\n$ProgressPreference = 'SilentlyContinue'\n$w = Get-Command whodo -CommandType Application -ErrorAction Ignore | Select-Object -First 1\nif (-not $w) { exit 0 }\n[Console]::OutputEncoding = New-Object Text.UTF8Encoding $false\n$global:LASTEXITCODE = 1\n& $w hook claude\nexit $LASTEXITCODE",
 						"timeout": 30,
 						"async": true
+					},
+					{
+						"type": "command",
+						"command": "set x `# <#`\ncommand -v whodo >/dev/null 2>&1 || exit 0\nexec whodo hook claude-context\n#>\n$ProgressPreference = 'SilentlyContinue'\n$w = Get-Command whodo -CommandType Application -ErrorAction Ignore | Select-Object -First 1\nif (-not $w) { exit 0 }\n[Console]::OutputEncoding = New-Object Text.UTF8Encoding $false\n$global:LASTEXITCODE = 1\n& $w hook claude-context\nexit $LASTEXITCODE",
+						"timeout": 8
 					}
 				]
 			}
