@@ -12,7 +12,7 @@
 			"source": {
 				"source": "archive",
 				"url": "https://github.com/workingdevshero/plugins/releases/download/whodo-v0.5.0/whodo.zip",
-				"sha256": "a12ee882fccc7589305649d52f88ef1a42c4fc9308510154ee19cb9b6e6254fc"
+				"sha256": "aefb971c130343bce54a410d610fc4cbb43d3abada9700d18a8e441f30bc03ac"
 			},
 			"homepage": "https://whodo.dev"
 		},

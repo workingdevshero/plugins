@@ -19,6 +19,14 @@ WINDOWS = sys.platform == "win32"
 SH_INSTALL = "curl -fsSL https://whodo.dev/install | sh"
 PS_INSTALL = "irm https://whodo.dev/install.ps1 | iex"
 REASON = "Whodo: this question goes to a teammate, so it waits for caf\u00e9."
+# Shell commands that run whodo ask, and ones that only match the gate's *whodo*ask* without running it.
+ASKS = ("whodo ask bob 'is the build green?'", "cd /tmp && Whodo  ask bob hi", "C:\\npm\\whodo.cmd ask bob hi", 'bash -c "whodo ask bob hi"', "echo hi\nwhodo\task bob")
+NOT_ASKS = ("cat plugins/whodo/tasks.md", 'git commit -m "whodo: fix task list"', "grep -r whodo . | grep -i task", "whodo-asker run", "whodo askew")
+
+
+def tool_input(command):
+    """What Claude Code hands a PreToolUse hook for a shell command. The description says whodo ask, the command may not."""
+    return json.dumps({"hook_event_name": "PreToolUse", "tool_name": "Bash", "tool_input": {"command": command, "description": "Not whodo ask"}}).encode("utf-8")
 
 
 def before(tool):
@@ -154,9 +162,9 @@ class Hooks(unittest.TestCase):
         for group in (QUIET, GATES):
             for hook in group:
                 self.assertEqual(hook["command"], group[0]["command"])
-            # No "args" and no "shell": Claude Code picks sh, Git Bash or PowerShell, whichever the machine has.
-            self.assertNotIn("args", hook)
-            self.assertNotIn("shell", hook)
+                # No "args" and no "shell": Claude Code picks sh, Git Bash or PowerShell, whichever the machine has.
+                self.assertNotIn("args", hook)
+                self.assertNotIn("shell", hook)
 
     def test_no_hook_hides_an_error(self):
         # PowerShell reports a failed line on stderr and goes on, so nothing here needs a catch.
@@ -241,10 +249,14 @@ class WithoutWhodo(unittest.TestCase):
                 self.assertEqual(shell.run(hook["command"]), (0, "", ""))
             # The agent's shell could still start the npm whodo, and nothing would show the question first, so it is denied.
             for hook in GATES:
-                code, out, err = shell.run(hook["command"])
-                self.assertEqual((code, out), (2, ""))
-                for words in ("whodo ask", "npm", "not sent", PS_INSTALL):
-                    self.assertIn(words, err)
+                for command in ASKS:
+                    code, out, err = shell.run(hook["command"], tool_input(command))
+                    self.assertEqual((code, out), (2, ""), command)
+                    for words in ("whodo ask", "npm", "not sent", PS_INSTALL):
+                        self.assertIn(words, err)
+                # Claude Code runs this hook for any command matching *whodo*ask*, so the rest go ahead.
+                for command in NOT_ASKS:
+                    self.assertEqual(shell.run(hook["command"], tool_input(command)), (0, "", ""), command)
 
         self.check(test)
 
