@@ -20,7 +20,7 @@ SH_INSTALL = "curl -fsSL https://whodo.dev/install | sh"
 PS_INSTALL = "irm https://whodo.dev/install.ps1 | iex"
 REASON = "Whodo: this question goes to a teammate, so it waits for caf\u00e9."
 # Shell commands that run whodo ask, and ones that only match the gate's *whodo*ask* without running it.
-ASKS = ("whodo ask bob 'is the build green?'", "cd /tmp && Whodo  ask bob hi", "C:\\npm\\whodo.cmd ask bob hi", 'bash -c "whodo ask bob hi"', "echo hi\nwhodo\task bob")
+ASKS = ("whodo ask bob 'is the build green?'", "cd /tmp && Whodo  ask bob hi", "C:\\npm\\whodo.cmd ask bob hi", 'bash -c "whodo ask bob hi"', "echo hi\nwhodo\task bob", '"whodo" ask bob hi', "whodo 'ask' bob hi", 'whodo "ask" bob hi', "'C:\\npm\\whodo.cmd' ask bob hi")
 NOT_ASKS = ("cat plugins/whodo/tasks.md", 'git commit -m "whodo: fix task list"', "grep -r whodo . | grep -i task", "whodo-asker run", "whodo askew")
 
 
