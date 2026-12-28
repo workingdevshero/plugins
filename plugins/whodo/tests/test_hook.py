@@ -154,6 +154,11 @@ class Hooks(unittest.TestCase):
             self.assertNotIn("args", hook)
             self.assertNotIn("shell", hook)
 
+    def test_no_hook_hides_an_error(self):
+        # PowerShell reports a failed line on stderr and goes on, so nothing here needs a catch.
+        for hook in every_hook():
+            self.assertNotIn("catch", hook["command"])
+
     def test_each_tool_gets_the_right_check(self):
         for tool in (TOOL, "mcp__whodo-local__add_item", ASK):
             self.assertEqual(len(before(tool)), 1)
