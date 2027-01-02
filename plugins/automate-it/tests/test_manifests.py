@@ -33,6 +33,11 @@ class Manifests(unittest.TestCase):
         servers = [load(name)["mcpServers"]["automate-it"]["url"] for name in (".mcp.json", "mcp.json")]
         self.assertEqual(servers, ["https://api.automate.it.com/mcp"] * 2)
 
+    def test_grok_uses_the_plain_connector(self):
+        # mcp.json is for ChatGPT. The Grok CLI doesn't load it, but Cursor's docs say it is the default there.
+        self.assertEqual(self.grok["mcpServers"], "./.mcp.json")
+        self.assertEqual(load(self.grok["mcpServers"])["mcpServers"]["automate-it"]["type"], "http")
+
     def test_the_icons_are_there_and_the_same(self):
         icon = (FOLDER / self.grok["logo"]).read_bytes()
         self.assertEqual(icon, (FOLDER / ".claude-plugin" / "icon.png").read_bytes())

@@ -16,5 +16,6 @@
     "publishing",
     "review"
   ],
-  "logo": "assets/icon.png"
+  "logo": "assets/icon.png",
+  "mcpServers": "./.mcp.json"
 }

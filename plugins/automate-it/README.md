@@ -60,7 +60,7 @@ Every client gets the same three skills and the same connector.
 |---|---|
 | `.claude-plugin/`, `.mcp.json` | Claude |
 | `plugin.json`, `mcp.json`, `assets/icon.png` | ChatGPT ([Agent Plugins](https://agent-plugins.org) format) |
-| `.cursor-plugin/plugin.json`, `mcp.json`, `assets/icon.png` | Grok and Cursor |
+| `.cursor-plugin/plugin.json`, `.mcp.json`, `assets/icon.png` | Grok and Cursor |
 | `skills/` | All of them |
 
 The ChatGPT connector signs in with OAuth through dynamic client registration, so the package holds no client ID or secret.
