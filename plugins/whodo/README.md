@@ -70,8 +70,11 @@ whodo login
 grok plugin install workingdevshero/plugins#plugins/whodo --trust
 ```
 
-If you already have this plugin in Claude Code on the same computer, Grok Build loads it by itself, so skip the second
-line. Last, run `/mcps` in a new session and sign in to Whodo there too.
+Run the second line even if you already have this plugin in Claude Code on the same computer. Grok Build can load that
+copy by itself, but the checks in one older than 0.7.0 don't work there, so a question can be sent without you seeing it.
+Grok Build uses the copy you install here instead.
+
+Last, run `/mcps` in a new session and sign in to Whodo there too.
 
 Grok Build gets the same connection, and these hooks:
 
