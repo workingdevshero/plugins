@@ -1,0 +1,16 @@
+{
+	"name": "workingdevshero",
+	"owner": {
+		"name": "Working Devs Hero"
+	},
+	"metadata": {
+		"description": "Plugins from Working Devs Hero."
+	},
+	"plugins": [
+		{
+			"name": "automate-it",
+			"source": "./plugins/automate-it",
+			"description": "Draft social posts from a conversation, send them to your Automate It review queue, and approve, schedule or reject what is waiting there."
+		}
+	]
+}
