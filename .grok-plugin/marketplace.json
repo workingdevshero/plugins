@@ -1,0 +1,23 @@
+{
+	"name": "workingdevshero",
+	"description": "Grok plugins from Working Devs Hero.",
+	"owner": {
+		"name": "Working Devs Hero"
+	},
+	"plugins": [
+		{
+			"name": "whodo",
+			"source": "./plugins/whodo",
+			"description": "A to-do list shared by you and all of your agents. Each item remembers the machine, folder and session it came from, and agents can ask your teammates.",
+			"category": "productivity",
+			"homepage": "https://whodo.dev"
+		},
+		{
+			"name": "automate-it",
+			"source": "./plugins/automate-it",
+			"description": "Draft social posts from a conversation, send them to your Automate It review queue, and approve, schedule or reject what is waiting there.",
+			"category": "productivity",
+			"homepage": "https://automate.it.com"
+		}
+	]
+}

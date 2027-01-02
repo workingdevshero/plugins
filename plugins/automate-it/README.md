@@ -46,7 +46,7 @@ claude --plugin-dir plugins/automate-it
 
 ## What the plugin runs and sends
 
-The plugin contains no scripts, hooks or executables. Its files are three manifests (one each for Claude, ChatGPT and Grok), two connector entries pointing at the same server, two copies of the icon, this README, a license and three skill files.
+The plugin contains no scripts, hooks or executables. Its files are three manifests (one for Claude and Grok, one for ChatGPT and one for Cursor), two connector entries pointing at the same server, two copies of the icon, this README, a license and three skill files.
 
 The connector sends requests to `https://api.automate.it.com/mcp`, signed in as you. The assistant can do what your workspace role allows: read tasks, content, files and connected platforms, create and edit tasks and content, and approve, schedule and publish when your role permits it. The skills tell the assistant to approve, schedule or publish only when you ask.
 
@@ -58,9 +58,9 @@ Every client gets the same three skills and the same connector.
 
 | File | Read by |
 |---|---|
-| `.claude-plugin/`, `.mcp.json` | Claude |
+| `.claude-plugin/`, `.mcp.json` | Claude and Grok |
 | `plugin.json`, `mcp.json`, `assets/icon.png` | ChatGPT ([Agent Plugins](https://agent-plugins.org) format) |
-| `.cursor-plugin/plugin.json`, `.mcp.json`, `assets/icon.png` | Grok and Cursor |
+| `.cursor-plugin/plugin.json`, `.mcp.json`, `assets/icon.png` | Cursor |
 | `skills/` | All of them |
 
 The ChatGPT connector signs in with OAuth through dynamic client registration, so the package holds no client ID or secret.

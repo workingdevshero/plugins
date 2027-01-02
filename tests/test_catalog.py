@@ -65,6 +65,17 @@ class Catalog(unittest.TestCase):
             self.assertEqual(archive.read("icon.png"), image)
 
     def test_grok_lists_plugins_that_are_here(self):
+        # Without this list Grok reads the Claude one, and it can't install the zips there.
+        for entry in load(ROOT / ".grok-plugin" / "marketplace.json")["plugins"]:
+            with self.subTest(entry["name"]):
+                folder = ROOT / entry["source"]
+                self.assertEqual(folder.parent, ROOT / "plugins")
+                own = folder / ".grok-plugin" / "plugin.json"
+                manifest = load(own if own.exists() else folder / ".claude-plugin" / "plugin.json")
+                self.assertEqual(manifest["name"], entry["name"])
+                self.assertEqual(manifest["description"], entry["description"])
+
+    def test_cursor_lists_plugins_that_are_here(self):
         for entry in load(ROOT / ".cursor-plugin" / "marketplace.json")["plugins"]:
             with self.subTest(entry["name"]):
                 folder = ROOT / entry["source"]

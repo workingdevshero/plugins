@@ -64,7 +64,9 @@ server before submitting. OpenAI's [guidelines](https://developers.openai.com/pl
 2. List it in `.claude-plugin/marketplace.json`.
 3. Raise `version` in its `plugin.json` whenever its files change, and run `python3 scripts/pack.py`, which puts
    the new version's address and checksum in the marketplace. Merging releases it.
-4. If it also works in Grok, add `.cursor-plugin/plugin.json` to its folder and list it in the root `.cursor-plugin/marketplace.json`.
+4. If it also works in Grok, list it in the root `.grok-plugin/marketplace.json`. Grok can't install the ZIPs in the
+   Claude list. It reads the plugin's `.claude-plugin/plugin.json`, unless the folder has a `.grok-plugin/plugin.json`.
+5. If it also works in Cursor, add `.cursor-plugin/plugin.json` to its folder and list it in the root `.cursor-plugin/marketplace.json`.
 
 Each plugin is installed on its own, so it can't use files outside its folder.
 
