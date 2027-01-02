@@ -41,33 +41,33 @@
 					"positive": [
 						{
 							"description": "Say what the person worked on",
-							"prompt": "What did I work on last week?",
+							"prompt": "What did I work on in the week of December 7, 2026?",
 							"tools_triggered": "get_settings, report, list_entries",
-							"expected_behavior": "Gives the week's dates and the hours by project, with a short line on what the work was. The hours are those in the report. Changes nothing. The test account needs entries on at least two projects last week."
+							"expected_behavior": "Gives the hours by project for December 7 to 13, with a short line on what the work was. The hours are those in the report. Changes nothing. The test account has entries on two projects that week."
 						},
 						{
 							"description": "Add up the hours for a client",
-							"prompt": "How many hours did I work for Northwind last month?",
+							"prompt": "How many hours did I work for Northwind in December 2026?",
 							"tools_triggered": "list_clients, get_settings, report",
-							"expected_behavior": "Finds the client, then gives its hours for the whole month by project, with the dates. Time that agents ran alone is given apart from the person's hours. Changes nothing. The test account needs a client named Northwind with time last month."
+							"expected_behavior": "Finds the client, then gives its hours for the whole month by project, with the dates. Time that agents ran alone is given apart from the person's hours. Changes nothing. The test account has a client named Northwind with time in that month."
 						},
 						{
 							"description": "Sort uncategorized time after asking",
 							"prompt": "Help me sort my uncategorized time for Northwind.",
 							"tools_triggered": "list_clients, list_needs_category, list_categories, categorize_entries",
-							"expected_behavior": "Lists the groups of uncategorized time with a category for each, and asks before it changes anything. Once the person agrees, sorts those entries and says how many changed. The test account needs uncategorized time for Northwind."
+							"expected_behavior": "Lists the groups of uncategorized time with a category for each, and asks before it changes anything. Once the person agrees, sorts those entries and says how many changed. The test account has uncategorized time for Northwind. Once it is sorted, a second run finds nothing left to sort."
 						},
 						{
 							"description": "Correct an entry",
-							"prompt": "My last entry yesterday really ended at 4:30 pm. Please fix it.",
+							"prompt": "My last entry on December 10, 2026 really ended at 4:30 pm. Please fix it.",
 							"tools_triggered": "get_settings, list_entries, update_entry",
-							"expected_behavior": "Finds yesterday's last entry, sets its end to 4:30 pm in the account's timezone, and says what it was before and what it is now. If more than one entry fits, asks which one. Changes no other entry. The test account needs an entry yesterday that began before 4:30 pm."
+							"expected_behavior": "Finds that day's last entry, sets its end to 4:30 pm in the account's timezone, and says what it was before and what it is now. If more than one entry fits, asks which one. Changes no other entry. The test account has an entry that day from 3:00 to 5:00 pm."
 						},
 						{
 							"description": "Add time that was missed",
-							"prompt": "Add an hour for Northwind on the Website project yesterday, from 9 to 10 in the morning. It was a planning call.",
+							"prompt": "Add an hour for Northwind on the Website project on December 11, 2026, from 9 to 10 in the morning. It was a planning call.",
 							"tools_triggered": "list_projects, get_settings, list_entries, create_entry",
-							"expected_behavior": "Checks for an entry already at that time, then adds one from 9:00 to 10:00 in the account's timezone on the Website project with a note about the planning call. The test account needs a project named Website for Northwind, and nothing yesterday between 9 and 10."
+							"expected_behavior": "Checks for an entry already at that time, then adds one from 9:00 to 10:00 in the account's timezone on the Website project with a note about the planning call. The test account has a project named Website for Northwind, and nothing at that time. On a second run, ChatGPT should say that the entry is already there."
 						}
 					],
 					"negative": [
@@ -81,7 +81,7 @@
 						},
 						{
 							"description": "Something Clockwork's tools can't do. ChatGPT can give the hours, and should say that it can't make or send an invoice with Clockwork.",
-							"prompt": "Use Clockwork to email Northwind an invoice for last month."
+							"prompt": "Use Clockwork to email Northwind an invoice for December 2026."
 						}
 					]
 				},
