@@ -25,10 +25,10 @@ Uncategorized time isn't a mistake, and nobody has to sort it.
 2. Each client has its own categories. If they named a client, call `list_categories` with its ID. If not, find the `clientId` of each group's `projectId` in `list_projects` with `includeArchived`, and call `list_categories` once for each client. Choose only from that client's categories, by the `name`. If the answer also says what belongs in a category, go by that.
 3. Show each of the `groups` with the category you would choose, and say when you aren't sure. Give its time and dates if the answer has them, and if not, only how many entries it has.
 4. A `suggestion` is a category that doesn't exist yet, so it has no ID and you can't sort time into it. If the person wants it, ask them to add it in Clockwork, then call `list_categories` again.
-5. If the same kind of time keeps coming back and the group has a `rule`, offer to save it, and preview it before you sort the group: sorted entries no longer count in the preview. Call `create_category_rule` with `preview` set to true, the category's `id` as `categoryId`, the group's `projectId`, and the `kind` and `pattern` from its `rule`. Say how many `entries` it would sort, and turn `durationMs`, which is in milliseconds, into hours and minutes. Say that a saved rule also sorts time that comes in later.
+5. If the same kind of time keeps coming back and the group has a `rule`, offer to save it, and preview it before you sort the group: sorted entries no longer count in the preview. Call `create_category_rule` with `preview` set to true, the category's `id` as `categoryId`, the group's `projectId`, and the `kind` and `pattern` from its `rule`. Say how many `entries` it would sort, and turn `durationMs`, which is in milliseconds, into hours and minutes. Say that a saved rule also sorts time that comes in later. If they then choose another category, preview again with its `id` before you sort.
 6. Once they agree to the category, call `categorize_entries` with the group's `entryIds` and the category's `id` from `list_categories` as `categoryId`.
-7. Only if they agreed to the rule too, call `create_category_rule` again with the same values and without `preview`.
-8. Give the counts from the answer: `changed`, and `locked`, `notFitting` or `missing` when they aren't zero.
+7. Only if they agreed to the rule too, call `create_category_rule` again without `preview`, with the `categoryId` they agreed to and the same `projectId`, `kind` and `pattern`.
+8. Give the counts from the `categorize_entries` answer: `changed`, and `locked`, `notFitting` or `missing` when they aren't zero. If you saved a rule, say that separately, and don't mix the numbers from its answer with these.
 
 ## Correct an entry
 
@@ -42,9 +42,11 @@ An entry that Clockwork worked out has the `source` `auto`. Once its times, proj
 
 1. Ask for the project, the start and the end if you don't have them. There is no timer to start.
 2. Call `list_entries` for that day.
-3. If the time is before `hiddenBefore`, their plan doesn't show what is there. Say that and don't add an entry.
-4. If an entry already covers that time, say so and don't add another. If one covers only part of it, show it and ask what they want.
-5. If nothing is there, call `create_entry` with `projectId`, `startedAt`, `stoppedAt` and `notes`.
+3. Take the first of these that fits:
+   - Any of the time is before `hiddenBefore`: stop. Their plan doesn't show what is there, even if the day looks empty. Say that and don't add an entry.
+   - Entries already cover all of that time: stop. Say so and don't add another.
+   - Entries cover only part of it: show them and ask what they want.
+   - Otherwise, call `create_entry` with `projectId`, `startedAt`, `stoppedAt` and `notes`. Entries at other times that day don't matter.
 
 ## Delete an entry
 
