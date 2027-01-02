@@ -1,0 +1,110 @@
+"""Checks the copy of Whodo for Claude's and OpenAI's plugin directories against what they say they refuse.
+
+https://claude.com/docs/plugins/pre-submission-checklist
+https://developers.openai.com/plugins/deploy/submission-errors
+"""
+
+import json
+import pathlib
+import re
+import struct
+import unittest
+
+PLUGIN = pathlib.Path(__file__).parent.parent / "directory" / "whodo"
+# What https://whodo.dev/mcp lists, without the two tools that only the whodo command uses.
+TOOLS = {"list_workspaces", "list_items", "add_item", "update_item", "list_teammates", "ask_teammate"}
+
+
+def load(name):
+    return json.loads((PLUGIN / name).read_text(encoding="utf-8"))
+
+
+def contrast_with_white(color):
+    channels = [int(color[start : start + 2], 16) / 255 for start in (1, 3, 5)]
+    red, green, blue = (c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in channels)
+    return 1.05 / (0.2126 * red + 0.7152 * green + 0.0722 * blue + 0.05)
+
+
+class Directory(unittest.TestCase):
+    def setUp(self):
+        self.claude = load(".claude-plugin/plugin.json")
+        self.openai = load("plugin.json")
+        self.extension = self.openai["extensions"]["com.openai"]
+        self.listing = self.extension["interface"]
+
+    def test_it_has_only_parts_that_both_directories_accept(self):
+        # A new part, such as hooks, needs a look at both directories' rules first.
+        parts = {path.name for path in PLUGIN.iterdir() if path.name != ".DS_Store"}
+        self.assertEqual(parts, {".claude-plugin", ".mcp.json", "README.md", "assets", "mcp.json", "plugin.json", "skills"})
+        for manifest in (self.claude, self.openai):
+            self.assertFalse({"hooks", "mcpServers", "commands", "agents"} & set(manifest))
+
+    def test_both_manifests_say_the_same(self):
+        for field in ("name", "version", "description", "author", "homepage", "repository", "license", "keywords"):
+            with self.subTest(field):
+                self.assertEqual(self.claude[field], self.openai[field])
+        self.assertEqual(self.claude["displayName"], self.listing["displayName"])
+        for claude, openai in (("supportUrl", "supportURL"), ("privacyPolicyUrl", "privacyPolicyURL"), ("termsOfServiceUrl", "termsOfServiceURL")):
+            with self.subTest(claude):
+                self.assertEqual(self.claude[claude], self.listing[openai])
+                self.assertTrue(self.claude[claude].startswith("https://"))
+
+    def test_both_connect_to_the_same_server_and_hold_no_key(self):
+        claude = load(".mcp.json")["mcpServers"]["whodo"]
+        openai = load("mcp.json")["mcpServers"]["whodo"]
+        self.assertEqual(claude, {"type": "http", "url": "https://whodo.dev/mcp"})
+        self.assertEqual(openai["url"], claude["url"])
+        self.assertNotIn("headers", openai)
+        auth = openai["extensions"]["com.openai"]["auth"]
+        self.assertEqual(auth["type"], "oauth")
+        # With "cimd", OpenAI takes only "mode" here.
+        self.assertEqual(auth["client"], {"mode": "cimd"})
+        for field in ("authorizationUrl", "tokenUrl"):
+            self.assertTrue(auth[field].startswith("https://"))
+
+    def test_the_listing_fits_openai(self):
+        for field, limit in (("displayName", 30), ("shortDescription", 30), ("longDescription", 4000), ("developerName", 80)):
+            with self.subTest(field):
+                self.assertTrue(0 < len(self.listing[field]) <= limit)
+        self.assertLessEqual(len(self.openai["description"]), 1024)
+        self.assertRegex(self.openai["version"], r"^\d+\.\d+\.\d+$")
+        prompts = self.listing["defaultPrompt"]
+        self.assertLessEqual(len(prompts), 3)
+        self.assertEqual(len(set(prompts)), len(prompts))
+        for prompt in prompts:
+            self.assertLessEqual(len(prompt), 128)
+            self.assertNotIn("@", prompt)
+        self.assertGreaterEqual(contrast_with_white(self.listing["brandColor"]), 2)
+
+    def test_openai_gets_the_cases_it_asks_for(self):
+        cases = self.extension["review"]["test_cases"]
+        self.assertEqual((len(cases["positive"]), len(cases["negative"])), (5, 3))
+        for case in cases["positive"] + cases["negative"]:
+            self.assertTrue(case["description"] and case["prompt"])
+        for case in cases["positive"]:
+            with self.subTest(case["description"]):
+                self.assertTrue(case["expected_behavior"])
+                self.assertLessEqual(set(case["tools_triggered"].split(", ")), TOOLS)
+        self.assertTrue(self.extension["publication"]["release_notes"])
+
+    def test_the_icon_fits_both(self):
+        self.assertEqual({self.claude["icon"], self.listing["logo"], self.listing["composerIcon"]}, {"./assets/icon.png"})
+        data = (PLUGIN / "assets" / "icon.png").read_bytes()
+        self.assertEqual(data[:8], b"\x89PNG\r\n\x1a\n")
+        width, height = struct.unpack(">II", data[16:24])
+        self.assertEqual(width, height)
+        # OpenAI's limits. Claude's checklist gives none for size.
+        self.assertTrue(48 <= width <= 4096)
+        self.assertLessEqual(len(data), 5 * 1024 * 1024)
+
+    def test_the_skill_has_a_name_and_uses_tools_that_exist(self):
+        text = (PLUGIN / "skills" / "whodo" / "SKILL.md").read_text(encoding="utf-8")
+        front, body = re.fullmatch(r"---\n(.*?)\n---\n(.*)", text, re.S).groups()
+        fields = dict(line.split(": ", 1) for line in front.splitlines())
+        self.assertEqual(fields["name"], "whodo")
+        self.assertLessEqual(len(fields["description"]), 1024)
+        self.assertLessEqual(set(re.findall(r"`([a-z]+_[a-z_]+)`", body)), TOOLS)
+
+
+if __name__ == "__main__":
+    unittest.main()

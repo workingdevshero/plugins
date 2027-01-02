@@ -1,0 +1,19 @@
+{
+	"$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+	"mcpServers": {
+		"whodo": {
+			"type": "streamable-http",
+			"url": "https://whodo.dev/mcp",
+			"extensions": {
+				"com.openai": {
+					"auth": {
+						"type": "oauth",
+						"authorizationUrl": "https://clerk.whodo.dev/oauth/authorize",
+						"tokenUrl": "https://clerk.whodo.dev/oauth/token",
+						"client": { "mode": "cimd" }
+					}
+				}
+			}
+		}
+	}
+}
