@@ -93,8 +93,9 @@ class Directory(unittest.TestCase):
         self.assertEqual(data[:8], b"\x89PNG\r\n\x1a\n")
         width, height = struct.unpack(">II", data[16:24])
         self.assertEqual(width, height)
-        self.assertTrue(512 <= width <= 2048)
-        self.assertLess(len(data), 2 * 1024 * 1024)
+        # OpenAI's limits. Claude's checklist gives none for size.
+        self.assertTrue(48 <= width <= 4096)
+        self.assertLessEqual(len(data), 5 * 1024 * 1024)
 
     def test_the_skill_has_a_name_and_uses_tools_that_exist(self):
         text = (PLUGIN / "skills" / "whodo" / "SKILL.md").read_text(encoding="utf-8")

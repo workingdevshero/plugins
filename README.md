@@ -38,7 +38,10 @@ to it releases nothing.
 | `plugin.json`, `mcp.json` | OpenAI, in the [Agent Plugins](https://agent-plugins.org) format |
 | `skills/`, `assets/` | Both |
 
-Claude reads the folder from this repository. OpenAI takes a ZIP, which this makes:
+Claude reads the folder from this repository. In its [submission form](https://claude.com/docs/plugins/submit), set
+**Plugin path** to `directory/whodo`. The root holds only our marketplace, and `plugins/whodo` has hooks.
+
+OpenAI takes a ZIP, which this makes:
 
 ```bash
 (cd directory/whodo && zip -r -X ../../whodo-openai.zip plugin.json mcp.json skills assets -x "*.DS_Store")
@@ -49,6 +52,11 @@ Raise `version` in both `plugin.json` files with every change that goes to a dir
 ```bash
 claude plugin validate directory/whodo --profile directory --strict
 ```
+
+OpenAI also scans the tools at `https://whodo.dev/mcp`, and
+[refuses the submission](https://developers.openai.com/plugins/deploy/submission-errors) unless every tool sets
+`readOnlyHint`, `destructiveHint` and `openWorldHint`. That includes the tools this copy doesn't use. Set them on the
+server before submitting. OpenAI's [guidelines](https://developers.openai.com/plugins/plugin-guidelines) say which value fits.
 
 ## Add or change a plugin
 
