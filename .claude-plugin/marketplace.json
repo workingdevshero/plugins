@@ -11,8 +11,8 @@
 			"category": "productivity",
 			"source": {
 				"source": "archive",
-				"url": "https://github.com/workingdevshero/plugins/releases/download/whodo-v0.6.0/whodo.zip",
-				"sha256": "6389df4868c784b5bdef12ed639ece3706f00e95541db6ef549e4bea60a3860a"
+				"url": "https://github.com/workingdevshero/plugins/releases/download/whodo-v0.7.0/whodo.zip",
+				"sha256": "8cad593949b64c504cd200007e99ba9fef1d33768e1bde93f2c97e6e8396b6d8"
 			},
 			"homepage": "https://whodo.dev"
 		},

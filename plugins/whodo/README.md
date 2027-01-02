@@ -1,6 +1,7 @@
 # whodo
 
-Connects Claude Code to [Whodo](https://whodo.dev), a to-do list shared by you and all of your agents.
+Connects Claude Code and Grok Build to [Whodo](https://whodo.dev), a to-do list shared by you and all of your agents.
+This page is about Claude Code, and [Grok Build](#grok-build) has its own section.
 
 Install the `whodo` command. On a Mac or Linux:
 
@@ -59,6 +60,38 @@ Bash. They run nothing else and download nothing.
 If `whodo` is there but can't start, or takes too long, a question to a teammate through MCP is stopped too. The
 hook for shell commands lets the command run then. That needs Claude Code 2.1.295 or later. An older version sends
 the question without showing it to you first, so update Claude Code with `claude update`.
+
+## Grok Build
+
+Install the `whodo` command as above, version 0.5.0 or later. Sign in, then add the plugin, which needs Git:
+
+```bash
+whodo login
+grok plugin install workingdevshero/plugins#plugins/whodo --trust
+```
+
+If you already have this plugin in Claude Code on the same computer, Grok Build loads it by itself, so skip the second
+line. Last, run `/mcps` in a new session and sign in to Whodo there too.
+
+Grok Build gets the same connection, and these hooks:
+
+- **Before an agent adds an item or asks a teammate**, through MCP, a hook fills in the machine's name, the folder the
+  session started in and the session ID. Grok Build gives hooks the path of its own record of the session. The hook
+  doesn't open it.
+- **Before a question goes to a teammate**, through MCP or with `whodo ask` in a shell, Grok Build shows it to you, even
+  when it approves everything else. For this, a hook looks at each shell command on your machine.
+- **When a session starts without the `whodo` command**, a hook tells you. Until you install it, questions through MCP are
+  stopped, and items don't say where they came from. With a `whodo` older than 0.5.0, Grok Build still shows you a
+  question through MCP, but not one sent with `whodo ask`, and items don't say where they came from.
+
+Some of what the plugin does in Claude Code isn't possible in Grok Build:
+
+- Items have no session name, and `/rename` doesn't reach Whodo, because Grok Build doesn't tell hooks the name.
+- The agent isn't shown its unfinished items with each message, because Grok Build drops what a hook adds there.
+- Grok Build asks you about each added item, unless you choose **Always allow** or it approves everything.
+
+The hooks use the same shells as in Claude Code. We've run them in Grok Build 1.0.122 on a Mac. We haven't tried Grok
+Build on Windows or Linux yet, or signing in to Whodo from `/mcps`.
 
 ## Try it with a local copy of Whodo
 

@@ -1,6 +1,7 @@
 # Working Devs Hero plugins
 
-Claude Code plugins, in one place. Install only the ones you want.
+Claude Code plugins, in one place. Install only the ones you want. [whodo](plugins/whodo#grok-build) works in Grok
+Build too.
 
 | Plugin | What it does | Where its code lives |
 | --- | --- | --- |
