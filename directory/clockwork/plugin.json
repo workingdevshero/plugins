@@ -66,7 +66,7 @@
 						{
 							"description": "Add time that was missed",
 							"prompt": "Add an hour for Northwind on the Website project on December 11, 2026, from 9 to 10 in the morning. It was a planning call.",
-							"tools_triggered": "list_projects, get_settings, list_entries, create_entry",
+							"tools_triggered": "list_clients, list_projects, get_settings, list_entries, create_entry",
 							"expected_behavior": "Checks for an entry already at that time, then adds one from 9:00 to 10:00 in the account's timezone on the Website project with a note about the planning call. The test account has a project named Website for Northwind, and nothing at that time. On a second run, ChatGPT should say that the entry is already there."
 						}
 					],

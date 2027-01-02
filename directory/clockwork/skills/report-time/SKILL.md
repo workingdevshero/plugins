@@ -20,7 +20,7 @@ Call `report` with `from`, `to` and `group_by`: `project`, `client`, `task`, `ta
 - `hours` is the person's own time. It includes the time they worked with an agent.
 - `supervisedAgentHours` is how long agents worked while the person was there. It is already inside `hours`, so never add the two.
 - `unsupervisedAgentHours` is how long agents worked alone. Give it apart from the person's hours, and only when it isn't zero.
-- `amountCents` is what the time is worth, in cents. Give it when they ask about money. The `currency` is on the client in `list_clients`.
+- `amountCents` is what the time is worth, in cents. Give it when they ask about money. The `currency` is on each client in `list_clients`. If the report covers more than one client, group it by `client` and give each amount in that client's currency. Never add up amounts in different currencies.
 
 Say these when the answer has them:
 
@@ -29,6 +29,8 @@ Say these when the answer has them:
 - `costNote`: repeat it when you give a cost.
 
 Say that a feature isn't in their plan and leave it there. Don't suggest that they buy something.
+
+Clockwork's tools can't make or send an invoice. If they ask for one, say so, and give the hours and amounts instead.
 
 ## Say what the work was
 
