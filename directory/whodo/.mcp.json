@@ -1,0 +1,5 @@
+{
+	"mcpServers": {
+		"whodo": { "type": "http", "url": "https://whodo.dev/mcp" }
+	}
+}

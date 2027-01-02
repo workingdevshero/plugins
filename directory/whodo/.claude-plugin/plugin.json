@@ -1,0 +1,16 @@
+{
+	"name": "whodo",
+	"displayName": "Whodo",
+	"version": "0.1.0",
+	"description": "A to-do list you share with all of your agents. They add what needs you, and mark it done when it is.",
+	"author": { "name": "Working Dev's Hero LLC", "url": "https://whodo.dev" },
+	"homepage": "https://whodo.dev",
+	"repository": "https://github.com/workingdevshero/plugins",
+	"license": "MIT",
+	"keywords": ["to-do", "tasks", "agents", "productivity"],
+	"icon": "./assets/icon.png",
+	"documentationUrl": "https://whodo.dev/docs",
+	"supportUrl": "https://whodo.dev/docs/help",
+	"privacyPolicyUrl": "https://whodo.dev/privacy",
+	"termsOfServiceUrl": "https://whodo.dev/terms"
+}

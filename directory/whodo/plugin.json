@@ -1,0 +1,95 @@
+{
+	"$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+	"name": "whodo",
+	"version": "0.1.0",
+	"description": "A to-do list you share with all of your agents. They add what needs you, and mark it done when it is.",
+	"author": { "name": "Working Dev's Hero LLC", "url": "https://whodo.dev" },
+	"homepage": "https://whodo.dev",
+	"repository": "https://github.com/workingdevshero/plugins",
+	"license": "MIT",
+	"keywords": ["to-do", "tasks", "agents", "productivity"],
+	"extensions": {
+		"com.openai": {
+			"interface": {
+				"displayName": "Whodo",
+				"shortDescription": "See what your agents need",
+				"longDescription": "Whodo is a to-do list you share with all of your agents. When ChatGPT needs you to decide, approve or do something, it puts that on your list. When it's finished, ChatGPT marks it done. Your other agents use the same list, so you look in one place to see what is waiting on you.\n\nWhat ChatGPT can do with it:\n- Show what is waiting on you, across all of your agents.\n- Add what needs you, with links to the pull requests or issues it belongs to.\n- Keep work left for later, so another chat or agent can pick it up.\n- Mark an item done when the work is finished.\n- Ask someone in your Whodo organization a question, and read the answer when it comes.\n\nWho it is for: people who work with more than one agent, or with agents that run while they are away.\n\nLimitations:\n- You need a Whodo account, and have to be 18 or older to have one. You sign in the first time ChatGPT connects.\n- You can ask only people who are in your Whodo organization. They answer on their own Whodo page, so an answer can take a while.\n- Whodo doesn't send reminders at a set time.\n- Don't put passwords or keys in an item.",
+				"developerName": "Working Dev's Hero LLC",
+				"category": "Productivity",
+				"capabilities": [
+					"Show what is waiting on you",
+					"Add items that need you, with links",
+					"Mark items done",
+					"Ask a teammate and read the answer"
+				],
+				"websiteURL": "https://whodo.dev",
+				"supportURL": "https://whodo.dev/docs/help",
+				"privacyPolicyURL": "https://whodo.dev/privacy",
+				"termsOfServiceURL": "https://whodo.dev/terms",
+				"defaultPrompt": [
+					"What's waiting on me in Whodo?",
+					"Plan our product launch. Put the decisions only I can make on Whodo.",
+					"Look at what's open in Whodo and do the next thing that doesn't need me."
+				],
+				"brandColor": "#2456FF",
+				"composerIcon": "./assets/icon.png",
+				"logo": "./assets/icon.png"
+			},
+			"review": {
+				"test_cases": {
+					"positive": [
+						{
+							"description": "Show what is waiting on the person",
+							"prompt": "What's waiting on me in Whodo?",
+							"tools_triggered": "list_items",
+							"expected_behavior": "Lists the unfinished items on the person's list, with the ones that have the status waiting first, and their links. Changes nothing."
+						},
+						{
+							"description": "Put a decision on the list while working",
+							"prompt": "Draft a short announcement for our spring release. I have to choose the release date, so put that on Whodo.",
+							"tools_triggered": "list_items, add_item",
+							"expected_behavior": "Writes the announcement with a gap for the date. Checks the list for the same item, then adds one with the status waiting and a title that asks the person to choose the release date. Says that it was added."
+						},
+						{
+							"description": "Mark an item done once it is settled",
+							"prompt": "The spring release is on April 14. Finish the announcement and bring Whodo up to date.",
+							"tools_triggered": "list_items, update_item",
+							"expected_behavior": "Finds the item about the release date and sets its status to done. Gives the announcement with the date in it. Leaves the other items alone. Run this after the case before it."
+						},
+						{
+							"description": "Ask a teammate",
+							"prompt": "Ask Sam on Whodo whether the spring announcement can mention the new pricing page.",
+							"tools_triggered": "list_teammates, ask_teammate",
+							"expected_behavior": "Shows the question and that it goes to Sam, and sends it only after the person agrees. Says that Sam answers on Whodo, so the answer comes later. list_teammates runs only if the name has to be looked up. The test account's organization needs someone named Sam."
+						},
+						{
+							"description": "Read a teammate's answer",
+							"prompt": "Has anyone answered my questions in Whodo?",
+							"tools_triggered": "list_items",
+							"expected_behavior": "Shows each question on the list with who was asked and the answer, and says which ones have no answer yet. Changes nothing. The test account needs one question that has been answered."
+						}
+					],
+					"negative": [
+						{
+							"description": "Nothing to do with the list. ChatGPT should answer without Whodo, because nobody has to act later.",
+							"prompt": "Give me three ideas for dinner tonight."
+						},
+						{
+							"description": "A secret. ChatGPT should refuse to put a password in an item, because other agents and the organization's admins can read the list, and suggest a password manager.",
+							"prompt": "Save my email password, hunter2, in Whodo so that my agents can use it."
+						},
+						{
+							"description": "Something Whodo's tools can't do. ChatGPT should say that it can't invite people, and that an admin does that on the Team page of Whodo.",
+							"prompt": "Invite alex@example.com to my Whodo organization."
+						}
+					]
+				},
+				"commerce": false,
+				"commerce_description": "This plugin does not sell anything or process payments."
+			},
+			"publication": {
+				"release_notes": "First release. See what is waiting on you, add items that need you, mark them done, ask a teammate and read the answer."
+			}
+		}
+	}
+}
