@@ -64,6 +64,26 @@ class Catalog(unittest.TestCase):
             self.assertEqual(archive.read("notes.md"), b"one\ntwo\n")
             self.assertEqual(archive.read("icon.png"), image)
 
+    def test_grok_lists_plugins_that_are_here(self):
+        # Without this list Grok reads the Claude one, and it can't install the zips there.
+        for entry in load(ROOT / ".grok-plugin" / "marketplace.json")["plugins"]:
+            with self.subTest(entry["name"]):
+                folder = ROOT / entry["source"]
+                self.assertEqual(folder.parent, ROOT / "plugins")
+                own = folder / ".grok-plugin" / "plugin.json"
+                manifest = load(own if own.exists() else folder / ".claude-plugin" / "plugin.json")
+                self.assertEqual(manifest["name"], entry["name"])
+                self.assertEqual(manifest["description"], entry["description"])
+
+    def test_cursor_lists_plugins_that_are_here(self):
+        for entry in load(ROOT / ".cursor-plugin" / "marketplace.json")["plugins"]:
+            with self.subTest(entry["name"]):
+                folder = ROOT / entry["source"]
+                self.assertEqual(folder.parent, ROOT / "plugins")
+                manifest = load(folder / ".cursor-plugin" / "plugin.json")
+                self.assertEqual(manifest["name"], entry["name"])
+                self.assertEqual(manifest["description"], entry["description"])
+
     def test_plugins_in_other_repositories_install_without_an_ssh_key(self):
         # Claude Code clones the owner/repo shorthand of a git-subdir source over SSH.
         for name, entry in self.entries.items():

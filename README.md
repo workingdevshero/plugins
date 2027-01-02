@@ -1,12 +1,12 @@
 # Working Devs Hero plugins
 
 Claude Code plugins, in one place. Install only the ones you want. [whodo](plugins/whodo#grok-build) works in Grok
-Build too.
+Build too, and automate-it also works in ChatGPT and Grok.
 
 | Plugin | What it does | Where its code lives |
 | --- | --- | --- |
 | [whodo](plugins/whodo) | A to-do list shared by you and all of your agents | This repository |
-| [automate-it](https://github.com/workingdevshero/automate-it-plugin) | Drafts social posts and works your Automate It review queue | Its own repository |
+| [automate-it](plugins/automate-it) | Drafts social posts and works your Automate It review queue | This repository |
 | [markychecky](https://github.com/workingdevshero/markydowny/tree/main/plugins/markychecky) | A live board of what every session is doing | The Markydowny repository |
 
 ## Install
@@ -17,7 +17,7 @@ In a terminal, with the name of the plugin you want:
 claude plugin install whodo --marketplace workingdevshero/plugins
 ```
 
-That needs Git. Without it, use the address of the list itself, which works for whodo:
+That needs Git. Without it, use the address of the list itself, which works for whodo and automate-it:
 
 ```bash
 claude plugin install whodo --marketplace https://raw.githubusercontent.com/workingdevshero/plugins/main/.claude-plugin/marketplace.json
@@ -64,6 +64,9 @@ server before submitting. OpenAI's [guidelines](https://developers.openai.com/pl
 2. List it in `.claude-plugin/marketplace.json`.
 3. Raise `version` in its `plugin.json` whenever its files change, and run `python3 scripts/pack.py`, which puts
    the new version's address and checksum in the marketplace. Merging releases it.
+4. If it also works in Grok, list it in the root `.grok-plugin/marketplace.json`. Grok can't install the ZIPs in the
+   Claude list. It reads the plugin's `.claude-plugin/plugin.json`, unless the folder has a `.grok-plugin/plugin.json`.
+5. If it also works in Cursor, add `.cursor-plugin/plugin.json` to its folder and list it in the root `.cursor-plugin/marketplace.json`.
 
 Each plugin is installed on its own, so it can't use files outside its folder.
 

@@ -21,8 +21,9 @@
 			"description": "Draft social posts from a conversation and work your Automate It review queue.",
 			"category": "productivity",
 			"source": {
-				"source": "github",
-				"repo": "workingdevshero/automate-it-plugin"
+				"source": "archive",
+				"url": "https://github.com/workingdevshero/plugins/releases/download/automate-it-v0.1.2/automate-it.zip",
+				"sha256": "78ef97cf33f6d7d1e19d417b6eb343a7d470d931c9737431895f88c81bd6e91b"
 			},
 			"homepage": "https://automate.it.com"
 		},
