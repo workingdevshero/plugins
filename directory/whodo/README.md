@@ -5,7 +5,7 @@
 ## Examples
 
 - "What's waiting on me in Whodo?"
-- "Plan our product launch. Put the decisions only I can make on Whodo."
+- "Plan our product launch. I'll make the decisions you can't when I'm back."
 - "Ask Sam on Whodo whether we can drop the old export format."
 
 ## Set it up

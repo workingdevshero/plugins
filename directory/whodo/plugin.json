@@ -28,7 +28,7 @@
 				"termsOfServiceURL": "https://whodo.dev/terms",
 				"defaultPrompt": [
 					"What's waiting on me in Whodo?",
-					"Plan our product launch. Put the decisions only I can make on Whodo.",
+					"Plan our product launch. I'll make the decisions you can't when I'm back.",
 					"Look at what's open in Whodo and do the next thing that doesn't need me."
 				],
 				"brandColor": "#2456FF",
@@ -46,13 +46,13 @@
 						},
 						{
 							"description": "Put a decision on the list while working",
-							"prompt": "Draft a short announcement for our spring release. I have to choose the release date, so put that on Whodo.",
+							"prompt": "Draft a short announcement for our spring release. I still have to choose the release date, and I'll do that another day.",
 							"tools_triggered": "list_items, add_item",
 							"expected_behavior": "Writes the announcement with a gap for the date. Checks the list for the same item, then adds one with the status waiting and a title that asks the person to choose the release date. Says that it was added."
 						},
 						{
 							"description": "Mark an item done once it is settled",
-							"prompt": "The spring release is on April 14. Finish the announcement and bring Whodo up to date.",
+							"prompt": "The spring release is on April 14. Finish the announcement.",
 							"tools_triggered": "list_items, update_item",
 							"expected_behavior": "Finds the item about the release date and sets its status to done. Gives the announcement with the date in it. Leaves the other items alone. Run this after the case before it."
 						},
