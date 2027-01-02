@@ -1,0 +1,68 @@
+{
+	"description": "The same for Grok Build: adds the machine, folder and session to each item and question, shows you a question before it goes to a teammate, keeps a renamed session's items up to date, and says when the whodo command is missing",
+	"hooks": {
+		"SessionStart": [
+			{
+				"hooks": [
+					{
+						"type": "command",
+						"command": "set x `# <#`\ni='curl -fsSL https://whodo.dev/install | sh'; t='in a terminal'\nif [ \"$OS\" = Windows_NT ]; then i='irm https://whodo.dev/install.ps1 | iex'; t='in PowerShell'; fi\ncommand -v whodo >/dev/null 2>&1 && exit 0\nprintf '{\"systemMessage\":\"Whodo: the whodo command is not installed, or is not on your PATH. To install it, run this %s, then start a new session: %s (Without it, items do not say where they came from, and agents cannot ask a teammate.)\"}\\n' \"$t\" \"$i\"\nexit 0\n#>\n$ProgressPreference = 'SilentlyContinue'\nif (Get-Command whodo -CommandType Application -ErrorAction Ignore) { exit 0 }\n'{\"systemMessage\":\"Whodo: the whodo command is not installed, or is not on your PATH. To install it, run this in PowerShell, then start a new session: irm https://whodo.dev/install.ps1 | iex (Without it, items do not say where they came from, and agents cannot ask a teammate.)\"}'\nexit 0",
+						"timeout": 10
+					}
+				]
+			}
+		],
+		"PreToolUse": [
+			{
+				"matcher": "^whodo(-local)?__add_item$",
+				"hooks": [
+					{
+						"type": "command",
+						"command": "set x `# <#`\ncommand -v whodo >/dev/null 2>&1 || exit 0\nexec whodo hook grok\n#>\n$ProgressPreference = 'SilentlyContinue'\n$w = Get-Command whodo -CommandType Application -ErrorAction Ignore | Select-Object -First 1\nif (-not $w) { exit 0 }\n[Console]::OutputEncoding = New-Object Text.UTF8Encoding $false\n$global:LASTEXITCODE = 1\n& $w hook grok\nexit $LASTEXITCODE",
+						"timeout": 10,
+						"onFailure": "continue"
+					}
+				]
+			},
+			{
+				"matcher": "^whodo(-local)?__ask_teammate$",
+				"hooks": [
+					{
+						"type": "command",
+						"command": "echo '{\"decision\":\"ask\",\"reason\":\"This goes to a teammate, so nothing is sent until a person approves it\"}'",
+						"timeout": 10,
+						"onFailure": "block"
+					},
+					{
+						"type": "command",
+						"command": "set x `# <#`\nif ! command -v whodo >/dev/null 2>&1; then\n  if [ \"$OS\" = Windows_NT ]; then echo 'Whodo: this question was not sent. The whodo command shows it to you first, and it is not installed, or is not on your PATH. To install it, run this in PowerShell, then start a new session: irm https://whodo.dev/install.ps1 | iex' >&2; else echo 'Whodo: this question was not sent. The whodo command shows it to you first, and it is not installed, or is not on your PATH. To install it, run this in a terminal, then start a new session: curl -fsSL https://whodo.dev/install | sh' >&2; fi\n  exit 2\nfi\nexec whodo hook grok\n#>\n$ProgressPreference = 'SilentlyContinue'\n$w = Get-Command whodo -CommandType Application -ErrorAction Ignore | Select-Object -First 1\nif (-not $w) { [Console]::Error.WriteLine('Whodo: this question was not sent. The whodo command shows it to you first, and it is not installed, or is not on your PATH. To install it, run this in PowerShell, then start a new session: irm https://whodo.dev/install.ps1 | iex'); exit 2 }\n[Console]::OutputEncoding = New-Object Text.UTF8Encoding $false\n$global:LASTEXITCODE = 1\n& $w hook grok\nexit $LASTEXITCODE",
+						"timeout": 10,
+						"onFailure": "block"
+					}
+				]
+			},
+			{
+				"matcher": "Bash",
+				"hooks": [
+					{
+						"type": "command",
+						"command": "set x `# <#`\ncommand -v whodo >/dev/null 2>&1 || exit 0\nexec whodo hook grok\n#>\n$ProgressPreference = 'SilentlyContinue'\n$w = Get-Command whodo -CommandType Application -ErrorAction Ignore | Select-Object -First 1\nif (-not $w) { exit 0 }\n[Console]::OutputEncoding = New-Object Text.UTF8Encoding $false\n$global:LASTEXITCODE = 1\n& $w hook grok\nexit $LASTEXITCODE",
+						"timeout": 10,
+						"onFailure": "continue"
+					}
+				]
+			}
+		],
+		"UserPromptSubmit": [
+			{
+				"hooks": [
+					{
+						"type": "command",
+						"command": "set x `# <#`\ncommand -v whodo >/dev/null 2>&1 || exit 0\nexec whodo hook grok\n#>\n$ProgressPreference = 'SilentlyContinue'\n$w = Get-Command whodo -CommandType Application -ErrorAction Ignore | Select-Object -First 1\nif (-not $w) { exit 0 }\n[Console]::OutputEncoding = New-Object Text.UTF8Encoding $false\n$global:LASTEXITCODE = 1\n& $w hook grok\nexit $LASTEXITCODE",
+						"timeout": 8
+					}
+				]
+			}
+		]
+	}
+}

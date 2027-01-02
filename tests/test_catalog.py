@@ -47,7 +47,7 @@ class Catalog(unittest.TestCase):
     def test_a_zip_has_what_the_plugin_needs_and_no_tests(self):
         with zipfile.ZipFile(io.BytesIO(pack.pack("whodo"))) as archive:
             names = archive.namelist()
-        for name in (".claude-plugin/plugin.json", ".mcp.json", "README.md", "hooks/hooks.json"):
+        for name in (".claude-plugin/plugin.json", ".grok-plugin/plugin.json", ".mcp.json", "README.md", "hooks/hooks.json", "hooks/grok.json"):
             self.assertIn(name, names)
         self.assertFalse([name for name in names if "test" in name])
 
