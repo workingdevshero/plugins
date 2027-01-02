@@ -79,7 +79,9 @@ Grok Build gets the same connection, and these hooks:
   session started in and the session ID. Grok Build gives hooks the path of its own record of the session. The hook
   doesn't open it.
 - **Before a question goes to a teammate**, through MCP or with `whodo ask` in a shell, Grok Build shows it to you, even
-  when it approves everything else. For this, a hook looks at each shell command on your machine.
+  when it approves everything else. For this, a hook looks at each shell command on your machine. That needs Grok Build
+  1.0.113 or later. An older version that approves everything sends the question without showing it to you first, so
+  update Grok Build with `grok update`.
 - **When a session starts without the `whodo` command**, a hook tells you. Until you install it, questions through MCP are
   stopped, and items don't say where they came from. With a `whodo` older than 0.5.0, Grok Build still shows you a
   question through MCP, but not one sent with `whodo ask`, and items don't say where they came from.
@@ -90,8 +92,9 @@ Some of what the plugin does in Claude Code isn't possible in Grok Build:
 - The agent isn't shown its unfinished items with each message, because Grok Build drops what a hook adds there.
 - Grok Build asks you about each added item, unless you choose **Always allow** or it approves everything.
 
-The hooks use the same shells as in Claude Code. We've run them in Grok Build 1.0.122 on a Mac. We haven't tried Grok
-Build on Windows or Linux yet, or signing in to Whodo from `/mcps`.
+The hooks use the same shells as in Claude Code. We've run them in Grok Build 1.0.122 on a Mac. On Linux we've only
+checked, with `grok -p`, that a question isn't sent without you. We haven't tried Grok Build on Windows yet, or signing
+in to Whodo from `/mcps`.
 
 ## Try it with a local copy of Whodo
 
