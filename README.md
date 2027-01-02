@@ -25,38 +25,45 @@ claude plugin install whodo --marketplace https://raw.githubusercontent.com/work
 
 Either way Claude Code remembers the list, so later plugins install with `claude plugin install <name>@workingdevshero`.
 
-## The copy for the directories
+## The copies for the directories
 
-`directory/whodo` is the copy of Whodo for Claude's and OpenAI's plugin directories. It has a skill and a connection to
-Whodo, and no hooks: OpenAI doesn't accept them, and Anthropic refuses them from an organization it hasn't
-[verified](https://claude.com/docs/directory/publish#prepare-for-review). It isn't in our marketplace, so merging a change
-to it releases nothing.
+`directory/` has the copies of Whodo and Clockwork for other people's plugin directories: Claude's, OpenAI's and Grok's.
+Each has skills and a connection to its server, and no hooks: OpenAI doesn't accept them, and Anthropic refuses them from
+an organization it hasn't [verified](https://claude.com/docs/directory/publish#prepare-for-review). They aren't in our
+marketplace, so merging a change to one releases nothing.
 
 | File | Read by |
 | --- | --- |
 | `.claude-plugin/plugin.json`, `.mcp.json`, `README.md` | Claude |
-| `plugin.json`, `mcp.json` | OpenAI, in the [Agent Plugins](https://agent-plugins.org) format |
-| `skills/`, `assets/` | Both |
+| `plugin.json`, `mcp.json` | OpenAI and Grok, in the [Agent Plugins](https://agent-plugins.org) format |
+| `skills/`, `assets/` | All of them |
 
 Claude reads the folder from this repository. In its [submission form](https://claude.com/docs/plugins/submit), set
-**Plugin path** to `directory/whodo`. The root holds only our marketplace, and `plugins/whodo` has hooks.
+**Plugin path** to `directory/whodo` or `directory/clockwork`. The root holds only our marketplace, and `plugins/whodo` has
+hooks.
 
 OpenAI takes a ZIP, which this makes:
 
 ```bash
-(cd directory/whodo && zip -r -X ../../whodo-openai.zip plugin.json mcp.json skills assets -x "*.DS_Store")
+name=clockwork
+(cd "directory/$name" && zip -r -X "../../$name-openai.zip" plugin.json mcp.json skills assets -x "*.DS_Store")
 ```
 
 Raise `version` in both `plugin.json` files with every change that goes to a directory. Before submitting one, run:
 
 ```bash
-claude plugin validate directory/whodo --profile directory --strict
+claude plugin validate directory/clockwork --profile directory --strict
+grok plugin validate directory/clockwork
 ```
 
-OpenAI also scans the tools at `https://whodo.dev/mcp`, and
+OpenAI also scans the tools on each server, and
 [refuses the submission](https://developers.openai.com/plugins/deploy/submission-errors) unless every tool sets
-`readOnlyHint`, `destructiveHint` and `openWorldHint`. That includes the tools this copy doesn't use. Set them on the
+`readOnlyHint`, `destructiveHint` and `openWorldHint`. That includes the tools these copies don't use. Set them on the
 server before submitting. OpenAI's [guidelines](https://developers.openai.com/plugins/plugin-guidelines) say which value fits.
+
+Clockwork's skills may name only the tools, arguments and answer fields in `tests/clockwork-tools.json`. Clockwork's own
+tests check the same list against its server, so a name can't change there while this plugin still uses it. To use a new
+one, add it to Clockwork's copy first (`api/test/fixtures/directory-plugin.json`).
 
 ## Add or change a plugin
 

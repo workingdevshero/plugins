@@ -1,0 +1,5 @@
+{
+	"mcpServers": {
+		"clockwork": { "type": "http", "url": "https://clockwork.am/api/mcp" }
+	}
+}
