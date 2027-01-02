@@ -1,0 +1,16 @@
+{
+	"name": "clockwork",
+	"displayName": "Clockwork",
+	"version": "0.1.0",
+	"description": "Ask about the time Clockwork tracked: what you worked on, hours for a client, and what still has no category.",
+	"author": { "name": "Working Dev's Hero LLC", "url": "https://clockwork.am" },
+	"homepage": "https://clockwork.am",
+	"repository": "https://github.com/workingdevshero/plugins",
+	"license": "MIT",
+	"keywords": ["time-tracking", "timesheet", "hours", "productivity"],
+	"icon": "./assets/icon.png",
+	"documentationUrl": "https://clockwork.am/docs",
+	"supportUrl": "https://clockwork.am/help",
+	"privacyPolicyUrl": "https://clockwork.am/privacy",
+	"termsOfServiceUrl": "https://clockwork.am/terms"
+}

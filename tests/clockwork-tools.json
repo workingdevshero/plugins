@@ -1,0 +1,54 @@
+{
+	"list_clients": {
+		"arguments": ["includeArchived"],
+		"answer": ["clients", "id", "name", "currency"]
+	},
+	"list_projects": {
+		"arguments": ["includeArchived"],
+		"answer": ["projects", "id", "name", "clientId"]
+	},
+	"list_categories": {
+		"arguments": ["clientId"],
+		"answer": ["categories", "id", "name"]
+	},
+	"get_settings": {
+		"arguments": [],
+		"answer": ["timezone", "weekStart"]
+	},
+	"report": {
+		"arguments": ["from", "to", "group_by", "clientId", "projectId"],
+		"answer": ["totals", "groups", "hours", "supervisedAgentHours", "unsupervisedAgentHours", "amountCents", "hiddenBefore", "amountsNeedPro", "costNote"]
+	},
+	"list_entries": {
+		"arguments": ["from", "to", "limit", "fields", "cursor"],
+		"answer": ["entries", "nextCursor", "hiddenBefore", "id", "projectId", "startedAt", "stoppedAt", "notes", "source", "pullRequests"]
+	},
+	"list_needs_category": {
+		"arguments": ["clientId", "from", "to"],
+		"answer": ["groups", "projectId", "entryIds", "rule", "kind", "pattern", "suggestion"]
+	},
+	"categorize_entries": {
+		"arguments": ["entryIds", "categoryId"],
+		"answer": ["changed", "locked", "notFitting", "missing"]
+	},
+	"create_category_rule": {
+		"arguments": ["categoryId", "projectId", "kind", "pattern", "preview"],
+		"answer": ["preview", "entries", "durationMs"]
+	},
+	"create_entry": {
+		"arguments": ["projectId", "startedAt", "stoppedAt", "notes"],
+		"answer": ["entry", "id"]
+	},
+	"update_entry": {
+		"arguments": ["id", "startedAt", "stoppedAt", "projectId", "notes", "categoryId", "taskName", "billable"],
+		"answer": ["entry"]
+	},
+	"split_entry": {
+		"arguments": ["id", "at"],
+		"answer": []
+	},
+	"delete_entry": {
+		"arguments": ["id"],
+		"answer": []
+	}
+}

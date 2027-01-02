@@ -1,0 +1,19 @@
+{
+	"$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+	"mcpServers": {
+		"clockwork": {
+			"type": "streamable-http",
+			"url": "https://clockwork.am/api/mcp",
+			"extensions": {
+				"com.openai": {
+					"auth": {
+						"type": "oauth",
+						"authorizationUrl": "https://clerk.clockwork.am/oauth/authorize",
+						"tokenUrl": "https://clerk.clockwork.am/oauth/token",
+						"client": { "mode": "cimd" }
+					}
+				}
+			}
+		}
+	}
+}

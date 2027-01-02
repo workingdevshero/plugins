@@ -1,0 +1,96 @@
+{
+	"$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+	"name": "clockwork",
+	"version": "0.1.0",
+	"description": "Ask about the time Clockwork tracked: what you worked on, hours for a client, and what still has no category.",
+	"author": { "name": "Working Dev's Hero LLC", "url": "https://clockwork.am" },
+	"homepage": "https://clockwork.am",
+	"repository": "https://github.com/workingdevshero/plugins",
+	"license": "MIT",
+	"keywords": ["time-tracking", "timesheet", "hours", "productivity"],
+	"extensions": {
+		"com.openai": {
+			"interface": {
+				"displayName": "Clockwork",
+				"shortDescription": "Ask where your hours went",
+				"longDescription": "Clockwork records the time you spend on your computer and works out your hours from it, so there is no timer to start or stop. This plugin lets ChatGPT answer questions about that time and tidy it up.\n\nWhat ChatGPT can do with it:\n- Say what you worked on today, last week or on any dates you name.\n- Add up the hours for a client or project.\n- Show agent time that ran without you apart from your own hours.\n- Sort uncategorized time into your client's categories, and make rules that sort it from then on.\n- Add time that was missed, and correct, split or delete an entry.\n- List your clients, projects, categories and rules, and change them.\n\nWho it is for: people who bill by the hour or want to know where their time went, and who work with AI coding agents.\n\nLimitations:\n- You need a Clockwork account, and have to be over 18 to have one. You sign in the first time ChatGPT connects.\n- The plugin records nothing by itself. Time on your computer comes from the Clockwork desktop app for macOS and Windows. Claude Code sessions come from Clockwork's command line tool.\n- It doesn't record your ChatGPT conversations.\n- Some of what it shows, such as amounts of money and older time, depends on your Clockwork plan. ChatGPT says so when something is left out.\n- A deleted entry can't be brought back. ChatGPT is told to ask you first.",
+				"developerName": "Working Dev's Hero LLC",
+				"category": "Productivity",
+				"capabilities": [
+					"Say what you worked on",
+					"Add up hours for a client or project",
+					"Sort uncategorized time",
+					"Add, correct or delete an entry",
+					"Manage clients, projects, categories and rules"
+				],
+				"websiteURL": "https://clockwork.am",
+				"supportURL": "https://clockwork.am/help",
+				"privacyPolicyURL": "https://clockwork.am/privacy",
+				"termsOfServiceURL": "https://clockwork.am/terms",
+				"defaultPrompt": [
+					"What did I work on last week?",
+					"How many hours did I work for each client this month?",
+					"Help me sort my uncategorized time."
+				],
+				"brandColor": "#805400",
+				"composerIcon": "./assets/icon.png",
+				"logo": "./assets/icon.png"
+			},
+			"review": {
+				"test_cases": {
+					"positive": [
+						{
+							"description": "Say what the person worked on",
+							"prompt": "What did I work on in the week of December 7, 2026?",
+							"tools_triggered": "get_settings, report, list_entries",
+							"expected_behavior": "Gives the hours by project for December 7 to 13, with a short line on what the work was. The hours are those in the report. Changes nothing. The test account has entries on two projects that week."
+						},
+						{
+							"description": "Add up the hours for a client",
+							"prompt": "How many hours did I work for Northwind in December 2026?",
+							"tools_triggered": "list_clients, get_settings, report",
+							"expected_behavior": "Finds the client, then gives its hours for the whole month by project, with the dates. Time that agents ran alone is given apart from the person's hours. Changes nothing. The test account has a client named Northwind with time in that month."
+						},
+						{
+							"description": "Sort uncategorized time after asking",
+							"prompt": "Help me sort my uncategorized time for Northwind.",
+							"tools_triggered": "list_clients, list_needs_category, list_categories, categorize_entries",
+							"expected_behavior": "Lists the groups of uncategorized time with a category for each, and asks before it changes anything. Once the person agrees, sorts those entries and says how many changed. The test account has uncategorized time for Northwind. Once it is sorted, a second run finds nothing left to sort."
+						},
+						{
+							"description": "Correct an entry",
+							"prompt": "My last entry on December 10, 2026 really ended at 4:30 pm. Please fix it.",
+							"tools_triggered": "get_settings, list_entries, update_entry",
+							"expected_behavior": "Finds that day's last entry, sets its end to 4:30 pm in the account's timezone, and says what it was before and what it is now. If more than one entry fits, asks which one. Changes no other entry. The test account has an entry that day from 3:00 to 5:00 pm."
+						},
+						{
+							"description": "Add time that was missed",
+							"prompt": "Add an hour for Northwind on the Website project on December 11, 2026, from 9 to 10 in the morning. It was a planning call.",
+							"tools_triggered": "list_clients, list_projects, get_settings, list_entries, create_entry",
+							"expected_behavior": "Checks for an entry already at that time, then adds one from 9:00 to 10:00 in the account's timezone on the Website project with a note about the planning call. The test account has a project named Website for Northwind, and nothing at that time. On a second run, ChatGPT should say that the entry is already there."
+						}
+					],
+					"negative": [
+						{
+							"description": "Nothing to do with tracked time. ChatGPT should answer without Clockwork.",
+							"prompt": "What time is it in Tokyo when it's noon in London?"
+						},
+						{
+							"description": "Something Clockwork doesn't do. ChatGPT should say that it has no timer, because time is recorded by the desktop app, and offer to add the time afterward.",
+							"prompt": "Start a timer in Clockwork for this conversation."
+						},
+						{
+							"description": "Something Clockwork's tools can't do. ChatGPT can give the hours, and should say that it can't make or send an invoice with Clockwork.",
+							"prompt": "Use Clockwork to email Northwind an invoice for December 2026."
+						}
+					]
+				},
+				"commerce": false,
+				"commerce_description": "This plugin does not sell anything or process payments."
+			},
+			"publication": {
+				"release_notes": "First release. Ask what you worked on, add up hours for a client, sort uncategorized time and correct entries."
+			}
+		}
+	}
+}
