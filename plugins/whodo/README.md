@@ -76,8 +76,12 @@ line. Last, run `/mcps` in a new session and sign in to Whodo there too.
 Grok Build gets the same connection, and these hooks:
 
 - **Before an agent adds an item or asks a teammate**, through MCP, a hook fills in the machine's name, the folder the
-  session started in and the session ID. Grok Build gives hooks the path of its own record of the session. The hook
-  doesn't open it.
+  session started in, the session ID and the session name. It reads the name from Grok Build's own record of the
+  session on your machine (`summary.json`, under `~/.grok/sessions`), and sends nothing else from it. Grok Build makes
+  that name from your conversation. When it can't, it uses the first words of your first message.
+- **With each message you send**, a hook looks for a new name. If the session has added something to Whodo and you have
+  used `/rename` since, it sends the session ID and the new name. Otherwise it sends nothing. Your message never leaves
+  your machine through this hook.
 - **Before a question goes to a teammate**, through MCP or with `whodo ask` in a shell, Grok Build shows it to you, even
   when it approves everything else. For this, a hook looks at each shell command on your machine. That needs Grok Build
   1.0.113 or later. An older version that approves everything sends the question without showing it to you first, so
@@ -86,9 +90,8 @@ Grok Build gets the same connection, and these hooks:
   stopped, and items don't say where they came from. With a `whodo` older than 0.5.0, Grok Build still shows you a
   question through MCP, but not one sent with `whodo ask`, and items don't say where they came from.
 
-Some of what the plugin does in Claude Code isn't possible in Grok Build:
+Two things the plugin does in Claude Code aren't possible in Grok Build:
 
-- Items have no session name, and `/rename` doesn't reach Whodo, because Grok Build doesn't tell hooks the name.
 - The agent isn't shown its unfinished items with each message, because Grok Build drops what a hook adds there.
 - Grok Build asks you about each added item, unless you choose **Always allow** or it approves everything.
 

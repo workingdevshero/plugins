@@ -23,8 +23,9 @@ class Grok(unittest.TestCase):
         self.assertEqual({key: value for key, value in MANIFEST.items() if key != "hooks"}, claude)
 
     def test_only_what_grok_can_use_is_there(self):
-        # Grok gives the agent nothing that a hook prints when a person sends a message, so there is no hook for that.
-        self.assertEqual(set(HOOKS), {"SessionStart", "PreToolUse"})
+        self.assertEqual(set(HOOKS), {"SessionStart", "PreToolUse", "UserPromptSubmit"})
+        # Grok gives the agent nothing that a hook prints when a person sends a message, so only the one for renames is there.
+        self.assertEqual([len(entry["hooks"]) for entry in HOOKS["UserPromptSubmit"]], [1])
         for entries in HOOKS.values():
             for entry in entries:
                 for hook in entry["hooks"]:
@@ -33,6 +34,8 @@ class Grok(unittest.TestCase):
     def test_the_checks_are_the_same_as_in_claude_code(self):
         for index in range(3):
             self.assertEqual(command(HOOKS, "PreToolUse", index), command(CLAUDE, "PreToolUse", index).replace("hook claude\n", "hook grok\n"))
+        rename = CLAUDE["UserPromptSubmit"][0]["hooks"][0]["command"]
+        self.assertEqual(command(HOOKS, "UserPromptSubmit", 0), rename.replace("hook claude\n", "hook grok\n"))
 
     def test_each_tool_gets_the_right_check(self):
         add, ask, shell = HOOKS["PreToolUse"]

@@ -1,5 +1,5 @@
 {
-	"description": "The same for Grok Build: adds the machine, folder and session to each item and question, shows you a question before it goes to a teammate, and says when the whodo command is missing",
+	"description": "The same for Grok Build: adds the machine, folder and session to each item and question, shows you a question before it goes to a teammate, keeps a renamed session's items up to date, and says when the whodo command is missing",
 	"hooks": {
 		"SessionStart": [
 			{
@@ -49,6 +49,17 @@
 						"command": "set x `# <#`\ncommand -v whodo >/dev/null 2>&1 || exit 0\nexec whodo hook grok\n#>\n$ProgressPreference = 'SilentlyContinue'\n$w = Get-Command whodo -CommandType Application -ErrorAction Ignore | Select-Object -First 1\nif (-not $w) { exit 0 }\n[Console]::OutputEncoding = New-Object Text.UTF8Encoding $false\n$global:LASTEXITCODE = 1\n& $w hook grok\nexit $LASTEXITCODE",
 						"timeout": 10,
 						"onFailure": "continue"
+					}
+				]
+			}
+		],
+		"UserPromptSubmit": [
+			{
+				"hooks": [
+					{
+						"type": "command",
+						"command": "set x `# <#`\ncommand -v whodo >/dev/null 2>&1 || exit 0\nexec whodo hook grok\n#>\n$ProgressPreference = 'SilentlyContinue'\n$w = Get-Command whodo -CommandType Application -ErrorAction Ignore | Select-Object -First 1\nif (-not $w) { exit 0 }\n[Console]::OutputEncoding = New-Object Text.UTF8Encoding $false\n$global:LASTEXITCODE = 1\n& $w hook grok\nexit $LASTEXITCODE",
+						"timeout": 8
 					}
 				]
 			}
